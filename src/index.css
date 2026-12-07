@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root,
+  [data-theme="original"] {
+    --theme-fondo: #F4F7FA;
+    --theme-fondo-secundario: #ffffff;
+    --theme-superficie: #ffffff;
+    --theme-superficie-subtil: #f1f5f9;
+    --theme-principal: #0B2340;
+    --theme-principal-hover: #14365C;
+    --theme-texto-principal: #0f172a;
+    --theme-texto-secundario: #475569;
+    --theme-texto-atenuado: #64748b;
+    --theme-borde: #e2e8f0;
+    --theme-borde-subtil: #f1f5f9;
+    --theme-header-bg: rgba(255, 255, 255, 0.95);
+    --theme-input-bg: #ffffff;
+
+    --sidebar-bg: #ffffff;
+    --sidebar-surface: #f8fafc;
+    --sidebar-border: #e2e8f0;
+    --sidebar-divider: #f1f5f9;
+    --sidebar-text: #0f172a;
+    --sidebar-text-muted: #475569;
+    --sidebar-section-text: #64748b;
+    --sidebar-active: #e0f2fe;
+    --sidebar-active-text: #14365C;
+    --sidebar-active-indicator: #0B2340;
+    --sidebar-hover: #f1f5f9;
+    --sidebar-logout-text: #e11d48;
+    --sidebar-logout-hover: #fff1f2;
+    --sidebar-badge-bg: #e2e8f0;
+    --sidebar-badge-text: #475569;
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    --theme-fondo: #0B2340;
+    --theme-fondo-secundario: #111e38;
+    --theme-superficie: #0f172a;
+    --theme-superficie-subtil: #1e293b;
+    --theme-principal: #0B2340;
+    --theme-principal-hover: #14365C;
+    --theme-texto-principal: #f8fafc;
+    --theme-texto-secundario: #94a3b8;
+    --theme-texto-atenuado: #94a3b8;
+    --theme-borde: #1e293b;
+    --theme-borde-subtil: #162f4d;
+    --theme-header-bg: rgba(15, 23, 42, 0.95);
+    --theme-input-bg: #1e293b;
+
+    --sidebar-bg: #0b1329;
+    --sidebar-surface: #111e38;
+    --sidebar-border: #1e293b;
+    --sidebar-divider: #162f4d;
+    --sidebar-text: #f8fafc;
+    --sidebar-text-muted: #94a3b8;
+    --sidebar-section-text: #8FBFE3;
+    --sidebar-active: #0B2340;
+    --sidebar-active-text: #ffffff;
+    --sidebar-active-indicator: #8FBFE3;
+    --sidebar-hover: #16294a;
+    --sidebar-logout-text: #fb7185;
+    --sidebar-logout-hover: #4d0218;
+    --sidebar-badge-bg: #1e293b;
+    --sidebar-badge-text: #94a3b8;
+  }
+
+  html, body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--theme-fondo);
+    color: var(--theme-texto-principal);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}
+
+/* Home pública — sistema "ruta de embarque" */
+.siil-home {
+  --ink: #0E2A47;
+  --paper: #EEF2EF;
+  --teal: #0B2340;
+  --kraft: #D9962B;
+  --slate: #5B6B7A;
+  font-family: 'Public Sans', system-ui, sans-serif;
+}
+.dark .siil-home { --ink: #E6EEF2; --paper: #0D1B2C; --slate: #9AABB9; }
+.siil-display {
+  font-family: 'Archivo', 'Public Sans', sans-serif;
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+@keyframes siil-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes siil-travel { from { left: 0%; } to { left: 100%; } }
+@keyframes siil-stop { from { opacity: 0; } to { opacity: 1; } }
+.siil-route-line { transform-origin: left; animation: siil-draw 2.4s cubic-bezier(.6,0,.3,1) both; }
+.siil-parcel { animation: siil-travel 2.4s cubic-bezier(.6,0,.3,1) both; }
+.siil-stop { animation: siil-stop .4s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .siil-route-line, .siil-stop, .siil-parcel { animation: none; }
+}
+
+/* Home moderno: retícula + brillo y entradas */
+.siil-hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(600px 400px at 80% 20%, rgba(143,191,227,.22), transparent 70%),
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+@keyframes siil-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.siil-float-in { animation: siil-rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.siil-chip { animation: siil-rise .6s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .siil-float-in, .siil-chip { animation: none; } }
+
+/* Catálogos: alinea la paleta de tablas, filtros y modales internos con la institucional */
+.siil-cat {
+  font-family: 'Public Sans', system-ui, sans-serif;
+  --color-sky-50: #E8F2FA;  --color-sky-100: #D6E8F6; --color-sky-200: #C7DEF0;
+  --color-sky-300: #8FBFE3; --color-sky-400: #3F93D0; --color-sky-500: #0B2340;
+  --color-sky-600: #0B2340; --color-sky-700: #14365C; --color-sky-800: #0B2340; --color-sky-900: #0E2A47;
+  --color-slate-50: #F7FAFC; --color-slate-100: #EEF3F8; --color-slate-200: #DDE5EC;
+  --color-slate-300: #C5D1DC; --color-slate-400: #6B7D8F; --color-slate-500: #4A5D70;
+  --color-slate-600: #3F5366; --color-slate-700: #2C4258; --color-slate-800: #143A5E;
+  --color-slate-900: #0E2A47; --color-slate-950: #0B2340;
+}
+.dark .siil-cat {
+  --color-sky-300: #8FBFE3; --color-sky-400: #8FBFE3; --color-sky-500: #0B2340;
+  --color-sky-600: #0B2340; --color-sky-700: #14365C; --color-sky-950: #0D3B4F;
+  --color-slate-200: #E6EEF2; --color-slate-300: #C9D6E0; --color-slate-400: #A9BACA;
+  --color-slate-500: #8FA3B6; --color-slate-600: #5D7690; --color-slate-700: #234B70;
+  --color-slate-800: #1A4568; --color-slate-900: #10304F; --color-slate-950: #0B2340;
+}
+
+/* Tema oscuro: el azul institucional #0B2340 se mantiene, con borde claro para que se distinga sobre fondos marinos */
+.dark :is(button, a).bg-\[\#0B2340\],
+.dark :is(button, a)[class*="dark:bg-[#0B2340]"] {
+  box-shadow: inset 0 0 0 1.5px #8FBFE3;
+}
+.dark :is(button, a).bg-\[\#0B2340\]:hover:not(:disabled) { background-color: #14365C; }
+/* Barras de progreso y etapas: tramo completado visible */
+.dark span.rounded-full.bg-\[\#0B2340\]:empty { background-color: #8FBFE3; }
+/* Íconos y títulos con azul institucional sobre fondo oscuro */
+.dark svg.text-\[\#0B2340\], .dark .text-\[\#0B2340\]:not(button):not(a):not([class*="bg-"]) { color: #8FBFE3; }
+/* Mosaicos de ícono en encabezados */
+.dark div.bg-\[\#0B2340\].rounded-2xl:has(> svg) { box-shadow: inset 0 0 0 1.5px #8FBFE3; }
+
+/* Ventanas internas (nuevo producto, nueva solicitud, nuevo CLUES…): más amplias y sin datos amontonados */
+.siil-cat .fixed.inset-0 > .max-w-lg  { max-width: 42rem; }
+.siil-cat .fixed.inset-0 > .max-w-xl  { max-width: 48rem; }
+.siil-cat .fixed.inset-0 > .max-w-2xl { max-width: 56rem; }
+.siil-cat .fixed.inset-0 > .max-w-3xl { max-width: 64rem; }
+.siil-cat .fixed.inset-0 > .max-w-4xl,
+.siil-cat .fixed.inset-0 > .max-w-5xl { max-width: 70rem; }
+.siil-cat .fixed.inset-0 > div { border-radius: 1.75rem; }
+.siil-cat .fixed.inset-0 input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
+.siil-cat .fixed.inset-0 select {
+  min-height: 2.75rem; font-size: 0.9375rem; border-radius: 0.875rem;
+}
+.siil-cat .fixed.inset-0 :is(input, select):not([class*="pl-"]):not([class*="px-"]):not([type=checkbox]):not([type=radio]):not([type=file]) { padding-left: 0.875rem; }
+.siil-cat .fixed.inset-0 textarea { font-size: 0.9375rem; border-radius: 0.875rem; padding: 0.75rem 0.875rem; }
+.siil-cat .fixed.inset-0 label { font-size: max(0.8125rem, 1em); }
+.siil-cat .fixed.inset-0 .text-\[10px\], .siil-cat .fixed.inset-0 .text-\[11px\] { font-size: 0.75rem; }
+.siil-cat .fixed.inset-0 .text-xs { font-size: 0.8125rem; line-height: 1.25rem; }
+.siil-cat .fixed.inset-0 .gap-2 { gap: 0.75rem; }
+.siil-cat .fixed.inset-0 .gap-3 { gap: 1rem; }
+.siil-cat .fixed.inset-0 .gap-4 { gap: 1.25rem; }
+.siil-cat .fixed.inset-0 .space-y-3 > :not(:last-child) { margin-bottom: 1rem; }
+.siil-cat .fixed.inset-0 .space-y-4 > :not(:last-child) { margin-bottom: 1.25rem; }
+/* Encabezados con degradado oscuro heredados: se alinean al estilo institucional */
+.siil-cat .bg-gradient-to-r.from-slate-900 { background-image: none; background-color: #0B2340; border-radius: 1.5rem; }
+html:not(.dark) .siil-cat .bg-gradient-to-r.from-slate-900 {
+  background-color: #FFFFFF; color: #0E2A47; border: 1px solid #DDE5EC; box-shadow: none;
+}
+html:not(.dark) .siil-cat .bg-gradient-to-r.from-slate-900 .text-white:not(button):not(button *) { color: #0E2A47; }
+html:not(.dark) .siil-cat .bg-gradient-to-r.from-slate-900 :is(.text-slate-200, .text-slate-300, .text-slate-400):not(button):not(button *) { color: #3F5366; }
+html:not(.dark) .siil-cat .bg-gradient-to-r.from-slate-900 :is(.text-sky-300, .text-sky-400):not(button):not(button *) { color: #0B2340; }
+html:not(.dark) .siil-cat .bg-gradient-to-r.from-slate-900 .bg-sky-950\/80 { background-color: #F7FAFC; border-color: #C7DEF0; }
+/* Títulos de sección con la tipografía del home */
+.siil-cat h1 { font-family: 'Archivo', 'Public Sans', sans-serif; font-stretch: 118%; font-weight: 800; letter-spacing: -0.02em; }
+
+/* Tema claro institucional: retícula del banner principal */
+html:not(.dark) .siil-hero-main::before {
+  background-image:
+    radial-gradient(600px 400px at 80% 20%, rgba(11,35,64,.12), transparent 70%),
+    linear-gradient(rgba(14,42,71,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14,42,71,.05) 1px, transparent 1px);
+}

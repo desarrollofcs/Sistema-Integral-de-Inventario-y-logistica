@@ -1,0 +1,5 @@
+{
+  "name": "SIIL — Sistema Integral de Inventario e Insumos Logística",
+  "description": "Sistema de gestión logística, catálogo maestro, inventario, solicitudes, validación y envíos de Fundación Carlos Slim.",
+  "request_gemini_api_key": false
+}
