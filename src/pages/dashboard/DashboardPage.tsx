@@ -11,6 +11,7 @@ import { useSolicitudes } from '../../context/SolicitudesContext';
 import { useEnvios } from '../../context/EnviosContext';
 import { obtenerEntregasElegibles } from '../../services/entregasService';
 import { NAVIGATION_ITEMS } from '../../data/navigationData';
+import { seccionActiva } from '../../modules/secciones.config';
 import { IconRenderer } from '../../components/common/IconRenderer';
 import {
   Boxes,
@@ -237,7 +238,7 @@ export const DashboardPage: React.FC = () => {
     return list.slice(0, 8);
   }, [existencias, solicitudes, envios]);
 
-  const quickAccessModules = NAVIGATION_ITEMS.filter((item) => item.id !== 'dashboard');
+  const quickAccessModules = NAVIGATION_ITEMS.filter((item) => item.id !== 'dashboard' && seccionActiva(item.id));
 
   const indicadores = [
     { label: 'Tasa de autorización', valor: `${tasaAutorizacion}%`, barra: tasaAutorizacion, color: 'bg-[#00796D] dark:bg-[#8FBFE3]' },

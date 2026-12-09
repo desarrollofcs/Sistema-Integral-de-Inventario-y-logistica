@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
+import { Loader2, PowerOff } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NavigationProvider, useNavigation } from './context/NavigationContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -11,26 +12,59 @@ import { PublicLayout } from './components/layout/PublicLayout';
 import { AppLayout } from './components/layout/AppLayout';
 import { HomePage } from './pages/public/HomePage';
 import { LoginPage } from './pages/public/LoginPage';
-import { DashboardPage } from './pages/dashboard/DashboardPage';
-import { AdminPage } from './pages/modules/AdminPage';
-import { CatalogoMaestroPage } from './pages/catalogo/CatalogoMaestroPage';
-import { CatalogoProvider } from './context/CatalogoContext';
-import { CluesPage } from './pages/clues/CluesPage';
-import { CluesProvider } from './context/CluesContext';
-import { ProveedoresPage } from './pages/proveedores/ProveedoresPage';
-import { BodegasPage } from './pages/bodegas/BodegasPage';
-import { InventarioPage } from './pages/inventario/InventarioPage';
-import { InventarioProvider } from './context/InventarioContext';
-import { SolicitudesPage } from './pages/solicitudes/SolicitudesPage';
-import { SolicitudesProvider } from './context/SolicitudesContext';
-import { ValidacionPage } from './pages/validacion/ValidacionPage';
-import { EnviosPage } from './pages/envios/EnviosPage';
-import { EntregasPage } from './pages/entregas/EntregasPage';
-import { EnviosProvider } from './context/EnviosContext';
-import { EntregasProvider } from './context/EntregasContext';
-import { TicketsMesaPage } from './pages/tickets/TicketsMesaPage';
 import { ModulePlaceholder } from './components/common/ModulePlaceholder';
+import { SectionErrorBoundary } from './components/common/SectionErrorBoundary';
 import { getNavigationItem } from './data/navigationData';
+import { getSeccion, ProveedoresDeDatos, nombresFuentesCargadas } from './modules/registry';
+import { seccionActiva } from './modules/secciones.config';
+import type { RouteId } from './types/navigation';
+
+const Cargando: React.FC<{ nombre: string }> = ({ nombre }) => (
+  <div role="status" className="flex items-center justify-center gap-3 py-24 text-[15px] font-semibold text-slate-500 dark:text-slate-300">
+    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+    Cargando {nombre}…
+  </div>
+);
+
+const SeccionDesactivada: React.FC<{ nombre: string; onVolver: () => void }> = ({ nombre, onVolver }) => (
+  <div className="mx-auto my-10 flex max-w-xl flex-col items-center gap-4 rounded-3xl border border-slate-200 bg-white p-8 text-center dark:border-slate-700 dark:bg-[#10304F]">
+    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#EEF3F8] text-[#3F5366] dark:bg-white/10 dark:text-slate-300">
+      <PowerOff className="h-7 w-7" aria-hidden="true" />
+    </span>
+    <h2 className="siil-display text-xl font-extrabold text-[#0E2A47] dark:text-white">La sección «{nombre}» está desactivada</h2>
+    <p className="text-[15px] text-slate-600 dark:text-slate-300">Un administrador la desactivó en la configuración de SIIL.</p>
+    <button type="button" onClick={onVolver} className="inline-flex min-h-11 items-center rounded-full bg-[#0B2340] px-5 text-sm font-bold text-white hover:bg-[#14365C] cursor-pointer">
+      Ir al Dashboard
+    </button>
+  </div>
+);
+
+/** Muestra una sección privada aislada: si falla, solo falla ella. */
+const VistaSeccion: React.FC<{ ruta: RouteId }> = ({ ruta }) => {
+  const { navigate } = useNavigation();
+  const seccion = getSeccion(ruta);
+  const item = getNavigationItem(ruta);
+  const nombre = seccion?.nombre || item?.name || 'Sección';
+  const irAlTablero = () => navigate('dashboard');
+
+  if (!seccionActiva(ruta)) {
+    return <SeccionDesactivada nombre={nombre} onVolver={irAlTablero} />;
+  }
+
+  return (
+    <SectionErrorBoundary key={ruta} nombre={nombre} resetKey={ruta} onIrAlTablero={ruta === 'dashboard' ? undefined : irAlTablero}>
+      {seccion ? (
+        <Suspense fallback={<Cargando nombre={nombre} />}>
+          <seccion.Pagina />
+        </Suspense>
+      ) : item ? (
+        <ModulePlaceholder item={item} />
+      ) : (
+        <VistaSeccion ruta="dashboard" />
+      )}
+    </SectionErrorBoundary>
+  );
+};
 
 const MainRouter: React.FC = () => {
   const { currentRoute, navigate } = useNavigation();
@@ -73,137 +107,29 @@ const MainRouter: React.FC = () => {
     );
   }
 
-  // Authenticated views wrapped in AppLayout
-  if (currentRoute === 'dashboard') {
-    return (
-      <AppLayout>
-        <DashboardPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'administracion') {
-    return (
-      <AppLayout>
-        <AdminPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'catalogo-maestro') {
-    return (
-      <AppLayout>
-        <CatalogoMaestroPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'catalogo-clues') {
-    return (
-      <AppLayout>
-        <CluesPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'catalogo-proveedores') {
-    return (
-      <AppLayout>
-        <ProveedoresPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'catalogo-bodegas') {
-    return (
-      <AppLayout>
-        <BodegasPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'inventario') {
-    return (
-      <AppLayout>
-        <InventarioPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'solicitudes') {
-    return (
-      <AppLayout>
-        <SolicitudesPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'validacion') {
-    return (
-      <AppLayout>
-        <ValidacionPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'envios') {
-    return (
-      <AppLayout>
-        <EnviosPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'entregas') {
-    return (
-      <AppLayout>
-        <EntregasPage />
-      </AppLayout>
-    );
-  }
-
-  if (currentRoute === 'tickets-mesa') {
-    return (
-      <AppLayout>
-        <TicketsMesaPage />
-      </AppLayout>
-    );
-  }
-
-  // Any other module renders its dedicated provisional screen
-  const activeModuleItem = getNavigationItem(currentRoute);
-
+  // Secciones privadas: cada una aislada dentro del marco de la app
   return (
     <AppLayout>
-      {activeModuleItem ? (
-        <ModulePlaceholder item={activeModuleItem} />
-      ) : (
-        <DashboardPage />
-      )}
+      <VistaSeccion ruta={currentRoute} />
     </AppLayout>
   );
 };
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <NavigationProvider>
-          <CatalogoProvider>
-            <CluesProvider>
-              <InventarioProvider>
-                <SolicitudesProvider>
-                  <EnviosProvider>
-                    <EntregasProvider>
-                      <MainRouter />
-                    </EntregasProvider>
-                  </EnviosProvider>
-                </SolicitudesProvider>
-              </InventarioProvider>
-            </CluesProvider>
-          </CatalogoProvider>
-        </NavigationProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <SectionErrorBoundary nombre="Configuración general" variante="global">
+      <ThemeProvider>
+        <AuthProvider>
+          <NavigationProvider>
+            {/* Si un módulo de datos falla al iniciar, se muestra una pantalla de recuperación en lugar de la página en blanco */}
+            <SectionErrorBoundary nombre={nombresFuentesCargadas()} variante="global">
+              <ProveedoresDeDatos>
+                <MainRouter />
+              </ProveedoresDeDatos>
+            </SectionErrorBoundary>
+          </NavigationProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </SectionErrorBoundary>
   );
 }

@@ -4,6 +4,7 @@
  */
 
 import { NavigationItem, NavigationSection, RouteId } from '../types/navigation';
+import { seccionActiva } from '../modules/secciones.config';
 
 export const NAVIGATION_ITEMS: NavigationItem[] = [
   // General
@@ -294,31 +295,31 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
 export const NAVIGATION_SECTIONS: NavigationSection[] = [
   {
     group: 'General',
-    items: NAVIGATION_ITEMS.filter((i) => i.group === 'General'),
+    items: NAVIGATION_ITEMS.filter((i) => seccionActiva(i.id) && i.group === 'General'),
   },
   {
     group: 'Gestión de inventario',
-    items: NAVIGATION_ITEMS.filter((i) => i.group === 'Gestión de inventario'),
+    items: NAVIGATION_ITEMS.filter((i) => seccionActiva(i.id) && i.group === 'Gestión de inventario'),
   },
   {
     group: 'Gestión de solicitudes',
-    items: NAVIGATION_ITEMS.filter((i) => i.group === 'Gestión de solicitudes'),
+    items: NAVIGATION_ITEMS.filter((i) => seccionActiva(i.id) && i.group === 'Gestión de solicitudes'),
   },
   {
     group: 'Gestión logística',
-    items: NAVIGATION_ITEMS.filter((i) => i.group === 'Gestión logística'),
+    items: NAVIGATION_ITEMS.filter((i) => seccionActiva(i.id) && i.group === 'Gestión logística'),
   },
   {
     group: 'Operación y seguimiento',
-    items: NAVIGATION_ITEMS.filter((i) => i.group === 'Operación y seguimiento'),
+    items: NAVIGATION_ITEMS.filter((i) => seccionActiva(i.id) && i.group === 'Operación y seguimiento'),
   },
   {
     group: 'Análisis',
-    items: NAVIGATION_ITEMS.filter((i) => i.group === 'Análisis'),
+    items: NAVIGATION_ITEMS.filter((i) => seccionActiva(i.id) && i.group === 'Análisis'),
   },
   {
     group: 'Configuración',
-    items: NAVIGATION_ITEMS.filter((i) => i.group === 'Configuración'),
+    items: NAVIGATION_ITEMS.filter((i) => seccionActiva(i.id) && i.group === 'Configuración'),
   },
 ];
 

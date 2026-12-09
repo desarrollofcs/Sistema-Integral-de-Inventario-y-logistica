@@ -7,9 +7,6 @@ import React from 'react';
 import { NavigationItem } from '../../types/navigation';
 import { IconRenderer } from './IconRenderer';
 import { useNavigation } from '../../context/NavigationContext';
-import { EnviosPage } from '../../pages/envios/EnviosPage';
-import { EntregasPage } from '../../pages/entregas/EntregasPage';
-import { EnviosProvider } from '../../context/EnviosContext';
 import {
   Clock,
   ArrowLeft,
@@ -24,18 +21,6 @@ interface ModulePlaceholderProps {
 
 export const ModulePlaceholder: React.FC<ModulePlaceholderProps> = ({ item }) => {
   const { navigate } = useNavigation();
-
-  if (item.id === 'envios') {
-    return <EnviosPage />;
-  }
-
-  if (item.id === 'entregas') {
-    return (
-      <EnviosProvider>
-        <EntregasPage />
-      </EnviosProvider>
-    );
-  }
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
