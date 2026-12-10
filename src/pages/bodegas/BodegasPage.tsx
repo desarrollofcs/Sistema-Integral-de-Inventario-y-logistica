@@ -7,6 +7,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigation } from '../../context/NavigationContext';
 import { useAuth } from '../../context/AuthContext';
 import { useInventario } from '../../context/InventarioContext';
+import { useSolicitudes } from '../../context/SolicitudesContext';
 import { normalizarNombreBodega } from '../../data/inventarioInitialData';
 import { ENTIDADES_FEDERATIVAS } from '../../data/solicitudesInitialData';
 import { MUNICIPIOS_POR_ENTIDAD, OTRO_MUNICIPIO } from '../../data/municipiosPorEntidad';
@@ -313,6 +314,15 @@ export const BodegasPage: React.FC = () => {
   const { navigate } = useNavigation();
   const { user } = useAuth();
   const { existencias } = useInventario();
+  const { solicitudes } = useSolicitudes();
+
+  const solicitudesPorBodega = useMemo(() => {
+    const m: Record<string, number> = {};
+    solicitudes.forEach((s) => {
+      if (s.bodegaOrigenId) m[s.bodegaOrigenId] = (m[s.bodegaOrigenId] || 0) + 1;
+    });
+    return m;
+  }, [solicitudes]);
   const usuarioActual: string = user?.name ? `${user.name}${user.role ? ` (${user.role})` : ''}` : 'Usuario SIIL';
 
   const [bodegas, setBodegas] = useState<BodegaSIIL[]>(cargarBodegas);
@@ -503,6 +513,20 @@ export const BodegasPage: React.FC = () => {
                 <button type="button" onClick={() => navigate('inventario')} className="-my-1.5 py-1.5 font-bold text-[#0B2340] hover:underline dark:text-[#8FBFE3] cursor-pointer">
                   Ver inventario ↗
                 </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-slate-50 px-3.5 py-2.5 text-[13px] dark:bg-white/[0.03]">
+                <FileText className="h-3.5 w-3.5 text-[#0B2340] dark:text-[#8FBFE3]" aria-hidden="true" />
+                <span className="font-bold text-[#0B2340] dark:text-[#8FBFE3]">Solicitudes:</span>
+                <span className="text-slate-900">{solicitudesPorBodega[b.id] || 0} vinculadas</span>
+                {(solicitudesPorBodega[b.id] || 0) > 0 && (
+                  <>
+                    <span className="flex-1" />
+                    <button type="button" onClick={() => navigate('solicitudes')} className="-my-1.5 py-1.5 font-bold text-[#0B2340] hover:underline dark:text-[#8FBFE3] cursor-pointer">
+                      Ver solicitudes ↗
+                    </button>
+                  </>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-3">

@@ -45,6 +45,8 @@ import {
   ENTIDADES_FEDERATIVAS,
   ALIANZAS_SIIL,
 } from '../../../data/solicitudesInitialData';
+import type { ProveedorSIIL } from '../../proveedores/ProveedoresPage';
+import type { BodegaSIIL } from '../../bodegas/BodegasPage';
 import { validarPartidaEnCatalogoMaestro } from '../../../services/solicitudesService';
 
 
@@ -80,6 +82,12 @@ export const NuevaSolicitudModal: React.FC<NuevaSolicitudModalProps> = ({
   const [unidadSalud, setUnidadSalud] = useState<string>('');
   const [consecutivoInterno, setConsecutivoInterno] = useState<string>('');
   const [motivoJustificacion, setMotivoJustificacion] = useState<string>('');
+
+  // Proveedor y Bodega vinculados
+  const [proveedorId, setProveedorId] = useState<string>('');
+  const [bodegaOrigenId, setBodegaOrigenId] = useState<string>('');
+  const [proveedoresCatalogo, setProveedoresCatalogo] = useState<ProveedorSIIL[]>([]);
+  const [bodegasCatalogo, setBodegasCatalogo] = useState<BodegaSIIL[]>([]);
 
   // Paso 2: Punto de entrega logística
   const [tipoEntregaLogistica, setTipoEntregaLogistica] = useState<TipoEntregaLogistica>('Directa a Unidad de Salud');
@@ -137,6 +145,15 @@ export const NuevaSolicitudModal: React.FC<NuevaSolicitudModalProps> = ({
       setPaso(1);
       setErrorValidacion(null);
 
+      try {
+        const provRaw = localStorage.getItem('siil_proveedores_catalog_v1');
+        if (provRaw) setProveedoresCatalogo(JSON.parse(provRaw));
+      } catch { /* ignore */ }
+      try {
+        const bodRaw = localStorage.getItem('siil_bodegas_catalog_v2');
+        if (bodRaw) setBodegasCatalogo(JSON.parse(bodRaw));
+      } catch { /* ignore */ }
+
       if (solicitudAEditar) {
         setFechaSolicitud(solicitudAEditar.fechaSolicitud);
         setTipoSolicitud(solicitudAEditar.tipoSolicitud);
@@ -162,6 +179,8 @@ export const NuevaSolicitudModal: React.FC<NuevaSolicitudModalProps> = ({
         setCodigoPostal(solicitudAEditar.codigoPostal);
         setEntidadFederativaEntrega(solicitudAEditar.entidadFederativaEntrega);
         setReferenciasIndicaciones(solicitudAEditar.referenciasIndicaciones || '');
+        setProveedorId(solicitudAEditar.proveedorId || '');
+        setBodegaOrigenId(solicitudAEditar.bodegaOrigenId || '');
 
         setItems(solicitudAEditar.items || []);
         setDistribuciones(solicitudAEditar.distribuciones || []);
@@ -199,6 +218,8 @@ export const NuevaSolicitudModal: React.FC<NuevaSolicitudModalProps> = ({
         setCodigoPostal('');
         setEntidadFederativaEntrega('Ciudad de México');
         setReferenciasIndicaciones('');
+        setProveedorId('');
+        setBodegaOrigenId('');
 
         setItems([]);
         setDistribuciones([]);
@@ -478,6 +499,11 @@ export const NuevaSolicitudModal: React.FC<NuevaSolicitudModalProps> = ({
       unidadSalud,
       consecutivoInterno,
       motivoJustificacion,
+
+      proveedorId: proveedorId || undefined,
+      proveedorNombre: proveedoresCatalogo.find(p => p.id === proveedorId)?.razonSocial || undefined,
+      bodegaOrigenId: bodegaOrigenId || undefined,
+      bodegaOrigenNombre: bodegasCatalogo.find(b => b.id === bodegaOrigenId)?.nombre || undefined,
 
       tipoEntregaLogistica,
       puntoEntrega,
@@ -1164,6 +1190,46 @@ export const NuevaSolicitudModal: React.FC<NuevaSolicitudModalProps> = ({
                 <span>
                   <strong>Punto de Entrega Logística:</strong> Especifica el lugar donde Logística entregará físicamente la carga. No lo confunda con las unidades de salud de destino final de cada producto (paso 4).
                 </span>
+              </div>
+
+              {/* Proveedor y Bodega de origen */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                    <span className="flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-[#0B2340] dark:text-[#8FBFE3]" />
+                      Proveedor
+                    </span>
+                  </label>
+                  <select
+                    value={proveedorId}
+                    onChange={(e) => setProveedorId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-[#0B2340]"
+                  >
+                    <option value="">Sin proveedor asignado</option>
+                    {proveedoresCatalogo.filter(p => p.estado === 'Activo').map((p) => (
+                      <option key={p.id} value={p.id}>{p.id} — {p.nombreComercial || p.razonSocial}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                    <span className="flex items-center gap-1.5">
+                      <Boxes className="w-3.5 h-3.5 text-[#0B2340] dark:text-[#8FBFE3]" />
+                      Bodega de origen
+                    </span>
+                  </label>
+                  <select
+                    value={bodegaOrigenId}
+                    onChange={(e) => setBodegaOrigenId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-[#0B2340]"
+                  >
+                    <option value="">Sin bodega asignada</option>
+                    {bodegasCatalogo.filter(b => b.estatus === 'Operativa').map((b) => (
+                      <option key={b.id} value={b.id}>{b.id} — {b.clave} · {b.denominacion}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">

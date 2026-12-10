@@ -150,6 +150,12 @@ export interface Solicitud {
   unidadSalud: string;
   motivoJustificacion: string;
   
+  // Proveedor y Bodega vinculados
+  proveedorId?: string;
+  proveedorNombre?: string;
+  bodegaOrigenId?: string;
+  bodegaOrigenNombre?: string;
+
   // Entrega Logística
   tipoEntregaLogistica: TipoEntregaLogistica;
   puntoEntrega: string;

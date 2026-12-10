@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigation } from '../../context/NavigationContext';
+import { useSolicitudes } from '../../context/SolicitudesContext';
 import {
   Users,
   ArrowLeft,
@@ -12,6 +13,7 @@ import {
   Search,
   Building,
   FileCheck,
+  FileText,
   Trash2,
   Edit,
   CheckCircle,
@@ -71,8 +73,17 @@ const DEFAULT_PROVEEDORES: ProveedorSIIL[] = [
 
 export const ProveedoresPage: React.FC = () => {
   const { navigate } = useNavigation();
+  const { solicitudes } = useSolicitudes();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategoria, setSelectedCategoria] = useState<string>('todos');
+
+  const solicitudesPorProveedor = useMemo(() => {
+    const m: Record<string, number> = {};
+    solicitudes.forEach((s) => {
+      if (s.proveedorId) m[s.proveedorId] = (m[s.proveedorId] || 0) + 1;
+    });
+    return m;
+  }, [solicitudes]);
 
   const [proveedores, setProveedores] = useState<ProveedorSIIL[]>(() => {
     try {
@@ -197,10 +208,11 @@ export const ProveedoresPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <KpiTile icon={Users} tono="blue" valor={proveedores.length} label="Proveedores registrados" />
         <KpiTile icon={FileCheck} tono="teal" valor={proveedores.filter(p => p.estado === 'Activo').length} label="Estatus activos" />
         <KpiTile icon={Building} tono="violet" valor={4} label="Categorías autorizadas" />
+        <KpiTile icon={FileText} tono="amber" valor={solicitudes.filter(s => s.proveedorId).length} label="Solicitudes vinculadas" />
       </div>
 
       {/* Main Content Card */}
@@ -246,6 +258,7 @@ export const ProveedoresPage: React.FC = () => {
                 <th className="py-3 px-4">Razón Social y Comercial</th>
                 <th className="py-3 px-4">Categoría</th>
                 <th className="py-3 px-4">Contacto Principal</th>
+                <th className="py-3 px-4">Solicitudes</th>
                 <th className="py-3 px-4">Estatus</th>
                 <th className="py-3 px-4 text-right">Acciones</th>
               </tr>
@@ -253,7 +266,7 @@ export const ProveedoresPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {filteredProveedores.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
+                  <td colSpan={7} className="py-12 text-center text-slate-400">
                     No se encontraron proveedores que coincidan con el filtro.
                   </td>
                 </tr>
@@ -276,6 +289,20 @@ export const ProveedoresPage: React.FC = () => {
                     <td className="py-3 px-4">
                       <p className="font-semibold text-slate-800 dark:text-slate-200">{prov.contactoNombre}</p>
                       <p className="text-[10px] text-slate-500">{prov.email} · {prov.telefono}</p>
+                    </td>
+                    <td className="py-3 px-4">
+                      {(solicitudesPorProveedor[prov.id] || 0) > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => navigate('solicitudes')}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F2FA] px-2.5 py-1 text-[11px] font-bold text-[#0B2340] hover:bg-[#D6E8F6] dark:bg-[#0B2340]/15 dark:text-[#8FBFE3] cursor-pointer transition-colors"
+                        >
+                          <FileText className="h-3 w-3" aria-hidden="true" />
+                          {solicitudesPorProveedor[prov.id]} solicitud(es)
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">—</span>
+                      )}
                     </td>
                     <td className="py-3 px-4">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${

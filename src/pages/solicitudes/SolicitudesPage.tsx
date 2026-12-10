@@ -17,6 +17,8 @@ import {
   History,
   Building,
   MapPin,
+  Warehouse,
+  Users,
 } from 'lucide-react';
 import { useSolicitudes } from '../../context/SolicitudesContext';
 import { Solicitud } from '../../types/solicitudes';
@@ -97,7 +99,7 @@ export const SolicitudesPage: React.FC = () => {
   const CAMPO =
     'w-full min-h-11 rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B2340] dark:border-slate-700 dark:bg-[#143A5E] dark:text-white';
   const ETQ = 'flex flex-col gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400';
-  const COLS = 'grid-cols-[170px_minmax(0,2.2fr)_130px_120px_minmax(0,1.5fr)_160px_130px]';
+  const COLS = 'grid-cols-[170px_minmax(0,1.8fr)_130px_120px_minmax(0,1fr)_minmax(0,1fr)_160px_130px]';
   const BTN_ICONO =
     'grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-transparent dark:text-slate-200 dark:hover:bg-white/5 cursor-pointer transition-colors';
 
@@ -224,13 +226,14 @@ export const SolicitudesPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <div role="table" aria-label="Solicitudes registradas" className="min-w-[1100px]">
+          <div role="table" aria-label="Solicitudes registradas" className="min-w-[1300px]">
             <div role="row" className={`grid ${COLS} gap-3.5 bg-slate-50 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:bg-white/5 dark:text-slate-400`}>
               <span role="columnheader">Folio · fecha</span>
               <span role="columnheader">Institución y destino</span>
               <span role="columnheader">Prioridad y tipo</span>
               <span role="columnheader">Partidas</span>
               <span role="columnheader">Solicitante</span>
+              <span role="columnheader">Proveedor · Bodega</span>
               <span role="columnheader">Estado</span>
               <span role="columnheader" className="text-right">Acciones</span>
             </div>
@@ -276,6 +279,24 @@ export const SolicitudesPage: React.FC = () => {
                   <div role="cell" className="min-w-0">
                     <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">{sol.solicitanteNombre}</div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">{sol.solicitanteCargo}</div>
+                  </div>
+                  <div role="cell" className="min-w-0">
+                    {sol.proveedorNombre ? (
+                      <div className="flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300">
+                        <Users className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                        <span className="truncate font-semibold">{sol.proveedorNombre}</span>
+                      </div>
+                    ) : (
+                      <div className="text-xs text-slate-400">Sin proveedor</div>
+                    )}
+                    {sol.bodegaOrigenNombre ? (
+                      <div className="mt-0.5 flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300">
+                        <Warehouse className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                        <span className="truncate">{sol.bodegaOrigenNombre}</span>
+                      </div>
+                    ) : (
+                      <div className="mt-0.5 text-xs text-slate-400">Sin bodega</div>
+                    )}
                   </div>
                   <div role="cell">
                     <span
