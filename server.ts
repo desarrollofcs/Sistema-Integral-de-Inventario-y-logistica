@@ -4,6 +4,8 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { ZohoDeskService, ZohoDeskAPIConnection } from './src/services/zohoService';
 import { authRouter } from './src/server/authRoutes';
+import { makeGenericAPIRouteHandler } from '@keystatic/core/api/generic';
+import keystaticConfig from './keystatic.config';
 
 async function startServer() {
   const app = express();
@@ -18,6 +20,38 @@ async function startServer() {
 
   // Autenticación con JWT firmado y aprobación de cuentas por Administrador
   app.use(authRouter);
+
+  // Keystatic CMS — API routes (solo en desarrollo)
+  const keystaticHandler = makeGenericAPIRouteHandler({ config: keystaticConfig });
+  app.all('/api/keystatic/*', (req, res, next) => {
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(404).json({ error: 'No disponible en producción' });
+    }
+    next();
+  }, async (req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    const request = new Request(url.toString(), {
+      method: req.method,
+      headers: new Headers(req.headers as Record<string, string>),
+      body: req.method !== 'GET' && req.method !== 'HEAD' ? JSON.stringify(req.body) : undefined,
+    });
+    const response = await keystaticHandler(request);
+    res.status(response.status ?? 200);
+    if (response.headers) {
+      const h = response.headers;
+      if (typeof h.forEach === 'function') {
+        h.forEach((value: string, key: string) => res.setHeader(key, value));
+      } else if (typeof h === 'object') {
+        for (const [key, value] of Object.entries(h)) {
+          res.setHeader(key, value as string);
+        }
+      }
+    }
+    const body = typeof response.body === 'string' ? response.body
+      : typeof response.text === 'function' ? await response.text()
+      : JSON.stringify(response.body ?? '');
+    res.send(body);
+  });
 
   // Zoho Desk Integration Endpoint (Fetches year 2026 tickets for Fallas de Equipo)
   app.get('/api/zoho/tickets', async (req, res) => {
