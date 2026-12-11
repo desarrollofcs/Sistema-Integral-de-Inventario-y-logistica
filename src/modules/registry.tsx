@@ -56,6 +56,8 @@ export const SECCIONES: SeccionSIIL[] = [
     Pagina: cargar(() => import('../pages/entregas/EntregasPage'), 'EntregasPage') },
   { id: 'tickets-mesa', nombre: 'Mesa de Tickets', datos: [],
     Pagina: cargar(() => import('../pages/tickets/TicketsMesaPage'), 'TicketsMesaPage') },
+  { id: 'reportes', nombre: 'Reportes', datos: [],
+    Pagina: cargar(() => import('../pages/reportes/ReportesPage'), 'ReportesPage') },
 ];
 
 export const getSeccion = (id: RouteId) => SECCIONES.find((s) => s.id === id);
