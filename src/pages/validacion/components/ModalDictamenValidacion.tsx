@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X,
   ClipboardCheck,
   CheckCircle2,
   XCircle,
@@ -12,7 +11,10 @@ import {
   Lock,
   Plus,
   FileCheck2,
+  Clock,
+  X,
 } from 'lucide-react';
+import { ModalShell, ResumenAside, BTN, StatusChip, TARJETA, ETIQUETA } from '../../../components/siil/ui';
 import {
   Solicitud,
   DictamenValidacionLogistica,
@@ -477,115 +479,116 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
     }
   };
 
+  const tabActual = activeTab === 'direccion' ? 0 : activeTab === 'inventario' ? 1 : activeTab === 'destinos' ? 2 : 3;
+
+  const navItems = [
+    { id: 'direccion', label: 'Validación de Dirección' },
+    { id: 'inventario', label: 'Disponibilidad', disabled: !puedeEvaluarInv },
+    { id: 'destinos', label: 'Matriz destinos' },
+    { id: 'resolucion', label: 'Resolución' },
+  ];
+
+  const estadoLabel = puedeEvaluarInv
+    ? '✓ Validada por Dirección'
+    : validacionesDireccion.some((e) => e.resultado === 'No validada')
+    ? 'Sin autorización para surtir'
+    : 'Pendiente de Dirección';
+
+  const estadoTono = puedeEvaluarInv ? 'verde' : validacionesDireccion.some((e) => e.resultado === 'No validada') ? 'rojo' : 'ambar';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-5xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0B2340] to-[#0B2340] text-white flex items-center justify-center shadow-md shrink-0 font-bold">
-              <ClipboardCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-base font-extrabold text-[#0B2340] dark:text-white">
-                  {solicitud.folio}
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 dark:bg-sky-950 text-[#0B2340] border border-sky-300">
-                  Validación de Solicitud (Fase 2.2)
-                </span>
-                {puedeEvaluarInv ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300">
-                    ✓ Validada por Dirección
-                  </span>
-                ) : validacionesDireccion.some((e) => e.resultado === 'No validada') ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-300">
-                    🔒 Sin autorización para surtir
-                  </span>
-                ) : (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300">
-                    ⏳ Pendiente de Dirección
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {solicitud.institucion} · {solicitud.entidadFederativa} · Solicitado por {solicitud.solicitanteNombre} el {solicitud.fechaSolicitud}
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer self-end sm:self-auto"
-          >
-            <X className="w-5 h-5" />
+    <>
+    <ModalShell
+      onClose={onClose}
+      icon={ClipboardCheck}
+      titulo={solicitud.folio}
+      subtitulo={`${solicitud.institucion} · ${solicitud.entidadFederativa} · Solicitado por ${solicitud.solicitanteNombre} el ${solicitud.fechaSolicitud}`}
+      acciones={
+        <div className="flex items-center gap-2">
+          <StatusChip tono="azul">Fase 2.2</StatusChip>
+          <StatusChip tono={estadoTono as any}>{estadoLabel}</StatusChip>
+        </div>
+      }
+      nav={{
+        titulo: 'Dictamen',
+        items: navItems,
+        activo: activeTab,
+        onChange: (id) => setActiveTab(id as any),
+      }}
+      aside={
+        <ResumenAside
+          etiqueta="Resumen del dictamen"
+          titulo={
+            !puedeEvaluarInv
+              ? 'Pendiente de Dirección'
+              : activeTab === 'inventario'
+              ? `Disponibilidad ${resultadoGeneralDisponibilidad}`
+              : activeTab === 'destinos'
+              ? 'Distribución en curso'
+              : activeTab === 'resolucion'
+              ? 'Listo para Resolución'
+              : 'Control 1 de 4'
+          }
+          nota={`Fase 2.2 · Control ${tabActual + 1} de 4`}
+          datos={[
+            ['Folio', solicitud.folio],
+            ['Institución', solicitud.institucion],
+            ['Entidad', solicitud.entidadFederativa],
+            ['Solicitante', solicitud.solicitanteNombre],
+            ['Partidas', `${solicitud.items.length} productos · ${totalSolicitadoGlobal} unidades`],
+            ['Autorizado', <span className="text-emerald-600 font-extrabold">{totalAutorizadoGlobal} unidades</span>],
+            ...(totalNoAutorizadoGlobal > 0 ? [['No autorizado', <span className="text-rose-600 font-extrabold">{totalNoAutorizadoGlobal} unidades</span>] as [React.ReactNode, React.ReactNode]] : []),
+          ]}
+        />
+      }
+      footer={
+        <div className="flex flex-wrap items-center gap-2 w-full justify-end">
+          <button onClick={onClose} className={BTN.secundario}>
+            Cancelar
           </button>
-        </div>
 
-        {/* Informative Sequential Workflow Banner */}
-        <div className="px-6 py-2.5 bg-[#0B2340] text-white flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
-            <span>
-              <strong>Flujo Fase 2.2:</strong> 1. Validación operativa de Dirección (HGR / RMR / RTC) → 2. Evaluación de disponibilidad en Inventario (Solo habilitado con Aprobación).
-            </span>
-          </div>
-          <span className="font-mono font-bold text-sky-300 hidden sm:inline">
-            Inmutabilidad de Folio Garantizada
-          </span>
-        </div>
+          {validacionesDireccion.some((e) => e.resultado === 'No validada') && (
+            <button
+              onClick={() => handleRegistrarDictamen('bloqueo_direccion')}
+              className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-slate-800 px-5 text-sm font-bold text-white transition-colors hover:bg-slate-900 cursor-pointer"
+            >
+              <Lock className="w-4 h-4 text-rose-400" />
+              Sin Autorización
+            </button>
+          )}
 
-        {/* Tab Navigation */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 overflow-x-auto">
           <button
-            onClick={() => setActiveTab('direccion')}
-            className={`px-4 py-3 text-xs font-bold border-b-2 transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-              activeTab === 'direccion'
-                ? 'border-[#0B2340] text-[#0B2340] bg-sky-50/50 dark:bg-sky-950/20'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+            onClick={() => handleRegistrarDictamen('ajuste')}
+            className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-orange-600 px-5 text-sm font-bold text-white transition-colors hover:bg-orange-700 cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+            Devolver para Ajuste
+          </button>
+
+          <button
+            onClick={() => handleRegistrarDictamen('rechazar')}
+            className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-rose-600 px-5 text-sm font-bold text-white transition-colors hover:bg-rose-700 cursor-pointer"
+          >
+            <XCircle className="w-4 h-4" />
+            Rechazar
+          </button>
+
+          <button
+            onClick={() => handleRegistrarDictamen('autorizar')}
+            disabled={!puedeEvaluarInv}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-bold transition-colors cursor-pointer ${
+              puedeEvaluarInv
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                : 'bg-slate-300 dark:bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'
             }`}
           >
-            <FileCheck2 className="w-4 h-4" />
-            <span>Control 1: Validación operativa de Dirección ({validacionesDireccion.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('inventario')}
-            className={`px-4 py-3 text-xs font-bold border-b-2 transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-              activeTab === 'inventario'
-                ? 'border-[#0B2340] text-[#0B2340] bg-sky-50/50 dark:bg-sky-950/20'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-            } ${!puedeEvaluarInv ? 'opacity-70' : ''}`}
-          >
-            {!puedeEvaluarInv ? <Lock className="w-3.5 h-3.5 text-amber-500" /> : <Boxes className="w-4 h-4 text-emerald-600" />}
-            <span>Control 2: Evaluación de Disponibilidad</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('destinos')}
-            className={`px-4 py-3 text-xs font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
-              activeTab === 'destinos'
-                ? 'border-[#0B2340] text-[#0B2340] bg-sky-50/50 dark:bg-sky-950/20'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-            }`}
-          >
-            <span>3. Matriz por Destino ({solicitud.distribuciones.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('resolucion')}
-            className={`px-4 py-3 text-xs font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
-              activeTab === 'resolucion'
-                ? 'border-[#0B2340] text-[#0B2340] bg-sky-50/50 dark:bg-sky-950/20'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-            }`}
-          >
-            <span>4. Dictamen Final y Resolución</span>
+            <CheckCircle2 className="w-4 h-4" />
+            {estadoResultanteAuto === 'Autorizada' ? 'Autorizar (100%)' : 'Autorizar Parcialmente'}
           </button>
         </div>
-
-        {/* Modal Body */}
-        <div className="p-6 max-h-[65vh] overflow-y-auto space-y-4">
+      }
+    >
+      <div className="space-y-4">
           {errorValidacion && (
             <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -791,21 +794,21 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
               </div>
 
               {/* Form to Register New Dirección Evidence */}
-              <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
-                <span className="font-bold text-slate-800 dark:text-slate-200 block text-xs flex items-center gap-1.5">
+              <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
+                <span className="font-bold text-slate-800 dark:text-slate-200 block text-sm flex items-center gap-2">
                   <Plus className="w-4 h-4 text-[#0B2340]" />
                   Registrar Visto Bueno / Evidencia de Dirección
                 </span>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-xs">
                       Director / Autoridad que Valida *
                     </label>
                     <select
                       value={formAutoridad}
                       onChange={(e) => setFormAutoridad(e.target.value as AutoridadDireccion)}
-                      className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold text-slate-900 dark:text-white text-sm"
                     >
                       <option value="RTC">RTC — Director General</option>
                       <option value="RMR">RMR — Director Ejecutivo</option>
@@ -814,13 +817,13 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-xs">
                       Resultado de Visto Bueno *
                     </label>
                     <select
                       value={formResultado}
                       onChange={(e) => setFormResultado(e.target.value as ResultadoValidacionDireccion)}
-                      className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold text-slate-900 dark:text-white text-sm"
                     >
                       <option value="Validada">Validada (Visto Bueno Aprobado)</option>
                       <option value="No validada">No validada (Rechazo de Dirección)</option>
@@ -829,13 +832,13 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-xs">
                       Tipo de Evidencia *
                     </label>
                     <select
                       value={formTipoEvidencia}
                       onChange={(e) => setFormTipoEvidencia(e.target.value as TipoEvidenciaDireccion)}
-                      className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium text-slate-900 dark:text-white text-sm"
                     >
                       <option value="Correo Electrónico Institucional">Correo Electrónico Institucional</option>
                       <option value="Oficio PDF">Oficio PDF Oficial</option>
@@ -846,8 +849,8 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
                     </select>
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <div className="sm:col-span-2 lg:col-span-2">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       Referencia del Documento / Correo / Foto *
                     </label>
                     <input
@@ -855,12 +858,12 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
                       placeholder="Ej. Oficio-FCS-2026-089 / Email de rtc@fcs.org / Foto-Evidencia-01"
                       value={formReferenciaDocumento}
                       onChange={(e) => setFormReferenciaDocumento(e.target.value)}
-                      className="w-full px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0B2340]"
+                      className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0B2340]"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-xs">
                       Persona / Cargo que tomó la Decisión *
                     </label>
                     <input
@@ -874,12 +877,12 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
                       }
                       value={formUsuarioDecision}
                       onChange={(e) => setFormUsuarioDecision(e.target.value)}
-                      className="w-full px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                      className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
                     />
                   </div>
 
                   {/* Optional File / Image Upload Section */}
-                  <div className="sm:col-span-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                  <div className="sm:col-span-2 lg:col-span-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
                     <label className="block font-bold text-slate-700 dark:text-slate-300">
                       Adjuntar Fotografía o Evidencia Visual (Opcional)
                     </label>
@@ -929,8 +932,8 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
                     )}
                   </div>
 
-                  <div className="sm:col-span-3">
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-xs">
                       Observaciones de Dirección {formResultado === 'No validada' ? '*' : '(Opcional)'}
                     </label>
                     <textarea
@@ -1365,95 +1368,40 @@ export const ModalDictamenValidacion: React.FC<ModalDictamenValidacionProps> = (
             </div>
           )}
         </div>
+    </ModalShell>
 
-        {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <button
-            onClick={onClose}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 font-bold text-xs cursor-pointer transition-all"
-          >
-            Cancelar / Salir
-          </button>
-
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-            {validacionesDireccion.some((e) => e.resultado === 'No validada') && (
-              <button
-                onClick={() => handleRegistrarDictamen('bloqueo_direccion')}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <Lock className="w-4 h-4 text-rose-400" />
-                <span>Marcar 'Sin Autorización para Surtir'</span>
-              </button>
-            )}
-
+    {/* Visor de Imagen / Evidencia Fotográfica Ampliada */}
+    {imagenAmpliada && (
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm"
+        onClick={() => setImagenAmpliada(null)}
+      >
+        <div
+          className="relative max-w-4xl max-h-[85vh] rounded-3xl bg-white dark:bg-slate-900 p-3 shadow-2xl overflow-hidden"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between pb-2 px-2 border-b border-slate-200 dark:border-slate-800">
+            <span className="font-extrabold text-xs text-slate-800 dark:text-slate-200">
+              Evidencia Fotográfica Ampliada
+            </span>
             <button
-              onClick={() => handleRegistrarDictamen('ajuste')}
-              className="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+              onClick={() => setImagenAmpliada(null)}
+              className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" />
-              <span>Devolver para Ajuste</span>
+              <X className="w-5 h-5" />
             </button>
-
-            <button
-              onClick={() => handleRegistrarDictamen('rechazar')}
-              className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
-            >
-              <XCircle className="w-4 h-4" />
-              <span>Rechazar Solicitud</span>
-            </button>
-
-            <button
-              onClick={() => handleRegistrarDictamen('autorizar')}
-              disabled={!puedeEvaluarInv}
-              className={`px-5 py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all cursor-pointer flex items-center gap-1.5 ${
-                puedeEvaluarInv
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                  : 'bg-slate-300 dark:bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>
-                {estadoResultanteAuto === 'Autorizada'
-                  ? 'Autorizar Solicitud (100%)'
-                  : 'Autorizar Parcialmente'}
-              </span>
-            </button>
+          </div>
+          <div className="p-2 flex items-center justify-center">
+            <img
+              src={imagenAmpliada}
+              alt="Evidencia fotográfica ampliada"
+              className="max-w-full max-h-[75vh] object-contain rounded-2xl border border-slate-200 dark:border-slate-800"
+            />
           </div>
         </div>
       </div>
-
-      {/* Visor de Imagen / Evidencia Fotográfica Ampliada */}
-      {imagenAmpliada && (
-        <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-150"
-          onClick={() => setImagenAmpliada(null)}
-        >
-          <div
-            className="relative max-w-4xl max-h-[85vh] bg-white dark:bg-slate-900 rounded-3xl p-3 shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-2 px-2 border-b border-slate-200 dark:border-slate-800">
-              <span className="font-extrabold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                📷 Evidencia Fotográfica Ampliada
-              </span>
-              <button
-                onClick={() => setImagenAmpliada(null)}
-                className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-2 flex items-center justify-center">
-              <img
-                src={imagenAmpliada}
-                alt="Evidencia fotográfica ampliada"
-                className="max-w-full max-h-[75vh] object-contain rounded-2xl border border-slate-200 dark:border-slate-800"
-              />
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+    )}
+    </>
   );
 };
 
