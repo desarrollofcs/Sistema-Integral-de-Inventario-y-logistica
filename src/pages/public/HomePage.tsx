@@ -210,21 +210,6 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* CIERRE */}
-        <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[32px] bg-[#0B2340] bg-[radial-gradient(500px_300px_at_90%_0%,rgba(255,255,255,.22),transparent_70%)] px-6 py-12 sm:px-16 sm:py-14 text-white flex flex-wrap items-center justify-between gap-7">
-            <div className="max-w-[620px] space-y-2.5">
-              <h2 className="siil-display text-balance text-[1.75rem] sm:text-[38px] leading-[1.1]">Entra con tu cuenta institucional</h2>
-              <p className="text-[17px] leading-relaxed text-white/90">Consulta el tablero general y los módulos de SIIL.</p>
-            </div>
-            <button
-              onClick={entrar}
-              className="rounded-full bg-[#0B2340] px-8 py-4 text-[15px] font-bold text-white transition hover:bg-[#13355A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {textoEntrar}
-            </button>
-          </div>
-        </section>
       </div>
     </div>
   );
