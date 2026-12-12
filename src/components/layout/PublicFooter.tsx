@@ -31,8 +31,6 @@ export const PublicFooter: React.FC = () => (
         <div className="flex-[0_1_200px] flex flex-col gap-3 text-[15px]">
           <p className="mb-1 font-bold text-white">Plataforma</p>
           <button onClick={() => irA('acerca-de')} className="py-1 text-left hover:text-white">Acerca del SIIL</button>
-          <button onClick={() => irA('usuarios')} className="py-1 text-left hover:text-white">Usuarios</button>
-          <button onClick={() => irA('procesos')} className="py-1 text-left hover:text-white">Procesos</button>
         </div>
 
         <div className="flex-[1_1_340px] max-w-md flex flex-col gap-3">

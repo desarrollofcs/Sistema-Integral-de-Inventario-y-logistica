@@ -11,39 +11,15 @@ import {
   FileText,
   CheckCircle2,
   Truck,
-  PackageCheck,
-  Activity,
-  AlertTriangle,
-  RotateCcw,
-  ShieldCheck,
   Check,
   MapPin,
   type LucideIcon,
 } from 'lucide-react';
 
-const perfiles: { rol: string; texto: string; icon: LucideIcon; destacado?: boolean }[] = [
-  { rol: 'Solicitantes', texto: 'Registran requerimientos de insumos y consultan el avance de sus solicitudes.', icon: FileText },
-  { rol: 'Responsables de almacén', texto: 'Controlan existencias, entradas, salidas, lotes, ubicaciones y niveles mínimos.', icon: Package },
-  { rol: 'Coordinadores y validadores', texto: 'Revisan, autorizan o rechazan solicitudes conforme a disponibilidad, prioridad y reglas institucionales.', icon: CheckCircle2 },
-  { rol: 'Responsables de logística', texto: 'Preparan envíos, registran guías, monitorean entregas y documentan incidencias.', icon: Truck },
-  { rol: 'Administradores SIIL', texto: 'Gestionan catálogos, usuarios, permisos, sedes, almacenes y parámetros del sistema.', icon: ShieldCheck, destacado: true },
-];
-
 const pilares = [
   { titulo: 'Control institucional', texto: 'Claves, descripciones técnicas y existencias físicas estandarizadas para evitar duplicidades o pérdidas de material.', color: '#8FBFE3' },
   { titulo: 'Trazabilidad total', texto: 'Historial detallado de movimientos, responsables de custodia y firmas de recepción en destino.', color: '#8FBFE3' },
   { titulo: 'Evolución modular', texto: 'Módulos independientes que permiten incorporar reglas de negocio e integraciones de forma progresiva.', color: '#E0A43A' },
-];
-
-const procesos: { titulo: string; texto: string; icon: LucideIcon; alerta?: boolean }[] = [
-  { titulo: 'Inventario', texto: 'Identificación, control de existencias, catalogación de insumos y ubicación física en almacenes.', icon: Package },
-  { titulo: 'Solicitudes', texto: 'Levantamiento de pedidos y requerimientos de insumos por sedes, programas operativos y unidades de campo.', icon: FileText },
-  { titulo: 'Validación', texto: 'Revisión institucional, flujos de autorización por niveles y aprobación de abasto.', icon: CheckCircle2 },
-  { titulo: 'Envíos', texto: 'Preparación, empaque, despacho y asignación de transportes y guías de rastreo.', icon: Truck },
-  { titulo: 'Entregas', texto: 'Recepción en sitio, verificación física de mercancías y cotejo contra órdenes autorizadas.', icon: PackageCheck },
-  { titulo: 'Seguimiento operativo', texto: 'Monitoreo del ciclo de vida y trazabilidad de los movimientos logísticos.', icon: Activity },
-  { titulo: 'Incidencias', texto: 'Registro, seguimiento y resolución de averías, faltantes, retrasos o discrepancias.', icon: AlertTriangle, alerta: true },
-  { titulo: 'Recolección y diagnóstico', texto: 'Logística inversa, retorno de equipos, diagnóstico técnico, reacondicionamiento y disposición final.', icon: RotateCcw },
 ];
 
 const kpis: { label: string; valor: string; estado: string; icon: LucideIcon; tono: string }[] = [
@@ -58,16 +34,6 @@ const etapas: { nombre: string; estado: 'hecho' | 'actual' | 'pendiente' }[] = [
   { nombre: 'En ruta', estado: 'actual' },
   { nombre: 'Sede', estado: 'pendiente' },
 ];
-
-const SectionHead: React.FC<{ etiqueta: string; titulo: string; texto: string }> = ({ etiqueta, titulo, texto }) => (
-  <div className="flex flex-wrap items-end justify-between gap-6">
-    <div className="max-w-2xl space-y-3.5">
-      <p className="text-3xl sm:text-5xl font-extrabold tracking-[-.01em] text-[#00866F] dark:text-[#8FBFE3]">{etiqueta}</p>
-      <h2 className="siil-display text-3xl sm:text-[44px] leading-[1.05]">{titulo}</h2>
-    </div>
-    <p className="max-w-[46ch] text-[17px] leading-relaxed text-[var(--slate)]">{texto}</p>
-  </div>
-);
 
 export const HomePage: React.FC = () => {
   const { navigate } = useNavigation();
@@ -218,33 +184,6 @@ export const HomePage: React.FC = () => {
           </p>
         </section>
 
-        {/* QUIÉN UTILIZA SIIL */}
-        <section id="usuarios" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10 scroll-mt-24">
-          <SectionHead
-            etiqueta="Perfiles y funciones"
-            titulo="¿Quién utiliza SIIL?"
-            texto="Cada usuario cumple un rol para asegurar la trazabilidad y la eficiencia en la cadena de insumos."
-          />
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4">
-            {perfiles.map(({ rol, texto, icon: Icon, destacado }) => (
-              <div
-                key={rol}
-                className={`flex flex-col gap-3.5 rounded-3xl p-7 ${
-                  destacado
-                    ? 'bg-[#0B2340] text-white dark:bg-[#13355A]'
-                    : 'bg-white border border-[#0E2A47]/10 dark:bg-white/5 dark:border-white/10'
-                }`}
-              >
-                <span className={`grid h-12 w-12 place-items-center rounded-2xl ${destacado ? 'bg-white/10 text-[#8FBFE3]' : 'bg-[#E6F6F4] text-[#00866F] dark:bg-[#0B2340]/15 dark:text-[#8FBFE3]'}`}>
-                  <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
-                </span>
-                <h3 className="text-lg font-semibold leading-snug">{rol}</h3>
-                <p className={`text-[15px] leading-relaxed ${destacado ? 'text-white/75' : 'text-[var(--slate)]'}`}>{texto}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* OBJETIVO INSTITUCIONAL */}
         <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="siil-hero relative overflow-hidden rounded-[32px] bg-[#0B2340] px-6 py-14 sm:px-16 sm:py-[72px] text-white flex flex-col gap-14">
@@ -269,30 +208,6 @@ export const HomePage: React.FC = () => {
               ))}
             </div>
           </div>
-        </section>
-
-        {/* PROCESOS CLAVE */}
-        <section id="procesos" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10 scroll-mt-24">
-          <SectionHead
-            etiqueta="Ciclo operativo"
-            titulo="Procesos clave de la plataforma"
-            texto="La operación se divide en 8 procesos que mantienen el flujo continuo de suministros."
-          />
-          <ol className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-4">
-            {procesos.map(({ titulo, texto, icon: Icon, alerta }, i) => (
-              <li key={titulo} className="flex flex-col gap-3 rounded-3xl border border-[#0E2A47]/10 bg-white p-7 dark:bg-white/5 dark:border-white/10">
-                <div className="flex items-center justify-between">
-                  <span className={`grid h-12 w-12 place-items-center rounded-2xl ${alerta ? 'bg-[#FBF0DD] text-[#9A6514]' : 'bg-[#E6F6F4] text-[#00866F] dark:bg-[#0B2340]/15 dark:text-[#8FBFE3]'}`}>
-                    <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
-                  </span>
-                  <span className="siil-display text-[28px] text-[var(--ink)]/15" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                </div>
-                <h3 className="mt-1.5 text-lg font-semibold leading-snug">{titulo}</h3>
-                <p className="flex-1 text-[15px] leading-relaxed text-[var(--slate)]">{texto}</p>
-                <span className="mt-1.5 self-start rounded-full bg-[#EEF2EF] px-3 py-1.5 text-[13px] font-semibold text-[#0E2A47] dark:bg-white/10 dark:text-white">Proyectado</span>
-              </li>
-            ))}
-          </ol>
         </section>
 
         {/* CIERRE */}

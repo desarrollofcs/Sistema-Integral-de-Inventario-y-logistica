@@ -13,8 +13,6 @@ import { useTheme } from '../../context/ThemeContext';
 const enlaces = [
   { id: 'top', label: 'Inicio' },
   { id: 'acerca-de', label: 'Acerca del SIIL' },
-  { id: 'usuarios', label: 'Usuarios' },
-  { id: 'procesos', label: 'Procesos' },
 ];
 
 export const PublicNavbar: React.FC = () => {
