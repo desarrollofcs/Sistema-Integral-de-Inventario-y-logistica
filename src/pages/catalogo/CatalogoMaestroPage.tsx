@@ -85,10 +85,10 @@ export const CatalogoMaestroPage: React.FC = () => {
                 setModalSolicitudesOpen(true);
               }}
               className={BTN_PRIMARIO}
-              title="Revisar solicitudes de alta y baja pendientes"
+              title="Revisar solicitudes de alta y baja de productos"
             >
               <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-              Solicitudes
+              Altas y Bajas
               {solicitudesPendientesCount > 0 && (
                 <span className="rounded-full bg-[#F5B43C] px-2 py-0.5 text-[11px] font-bold text-[#0E2A47]">
                   {solicitudesPendientesCount}
