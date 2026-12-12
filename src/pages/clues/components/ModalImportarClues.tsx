@@ -117,6 +117,37 @@ export const ModalImportarClues: React.FC<ModalImportarCluesProps> = ({
   const demoRole = 'Administrador SIIL';
   const esAdmin = true;
 
+  /* ── Filtros y contadores (antes del guard para respetar Rules of Hooks) ── */
+  const countNuevos = itemsCorroboracion.filter((i) => i.tipoRegistro === 'nuevo').length;
+  const countDuplicados = itemsCorroboracion.filter((i) => i.tipoRegistro === 'duplicado').length;
+  const countIncompletos = itemsCorroboracion.filter((i) => i.tipoRegistro === 'incompleto').length;
+  const totalSeleccionados = itemsCorroboracion.filter((i) => i.seleccionado).length;
+  const totalValidos = itemsCorroboracion.filter((i) => i.esValido).length;
+
+  const itemsFiltrados = useMemo(() => {
+    let lista = itemsCorroboracion;
+    if (filtroTipo !== 'todos') lista = lista.filter((i) => i.tipoRegistro === filtroTipo);
+    if (busqueda.trim()) {
+      const q = busqueda.toLowerCase();
+      lista = lista.filter((i) =>
+        i.clues.toLowerCase().includes(q) ||
+        i.nombreUnidad.toLowerCase().includes(q) ||
+        i.entidad.toLowerCase().includes(q) ||
+        i.municipio.toLowerCase().includes(q)
+      );
+    }
+    return lista;
+  }, [itemsCorroboracion, filtroTipo, busqueda]);
+
+  const navItems = resumen && !cargando
+    ? [
+        { id: 'corroboracion', label: `Corroboración (${itemsCorroboracion.length})` },
+        { id: 'kpis', label: `Resumen (${resumen.totalFilas})` },
+        { id: 'duplicados', label: `Duplicados (${resumen.posiblesDuplicados})` },
+        { id: 'incompletos', label: `Incompletos (${resumen.registrosIncompletos})` },
+      ]
+    : undefined;
+
   if (!isOpen) return null;
 
   /* ── Descarga de plantilla ── */
@@ -430,38 +461,6 @@ export const ModalImportarClues: React.FC<ModalImportarCluesProps> = ({
     onConfirmarImportacion(records);
     setImportacionFinalizada(true);
   };
-
-  /* ── Filtros y contadores ── */
-  const countNuevos = itemsCorroboracion.filter((i) => i.tipoRegistro === 'nuevo').length;
-  const countDuplicados = itemsCorroboracion.filter((i) => i.tipoRegistro === 'duplicado').length;
-  const countIncompletos = itemsCorroboracion.filter((i) => i.tipoRegistro === 'incompleto').length;
-  const totalSeleccionados = itemsCorroboracion.filter((i) => i.seleccionado).length;
-  const totalValidos = itemsCorroboracion.filter((i) => i.esValido).length;
-
-  const itemsFiltrados = useMemo(() => {
-    let lista = itemsCorroboracion;
-    if (filtroTipo !== 'todos') lista = lista.filter((i) => i.tipoRegistro === filtroTipo);
-    if (busqueda.trim()) {
-      const q = busqueda.toLowerCase();
-      lista = lista.filter((i) =>
-        i.clues.toLowerCase().includes(q) ||
-        i.nombreUnidad.toLowerCase().includes(q) ||
-        i.entidad.toLowerCase().includes(q) ||
-        i.municipio.toLowerCase().includes(q)
-      );
-    }
-    return lista;
-  }, [itemsCorroboracion, filtroTipo, busqueda]);
-
-  /* ── Nav ── */
-  const navItems = resumen && !cargando
-    ? [
-        { id: 'corroboracion', label: `Corroboración (${itemsCorroboracion.length})` },
-        { id: 'kpis', label: `Resumen (${resumen.totalFilas})` },
-        { id: 'duplicados', label: `Duplicados (${resumen.posiblesDuplicados})` },
-        { id: 'incompletos', label: `Incompletos (${resumen.registrosIncompletos})` },
-      ]
-    : undefined;
 
   return (
     <>
