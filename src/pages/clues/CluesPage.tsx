@@ -56,6 +56,7 @@ const CluesContent: React.FC = () => {
   const [recordEnDetalle, setRecordEnDetalle] = useState<CluesRecord | null>(null);
 
   const [isModalImportarOpen, setIsModalImportarOpen] = useState<boolean>(false);
+  const [isConfirmarExportarOpen, setIsConfirmarExportarOpen] = useState<boolean>(false);
 
   const [isModalConfirmarOpen, setIsModalConfirmarOpen] = useState<boolean>(false);
   const [recordEnConfirmacion, setRecordEnConfirmacion] = useState<CluesRecord | null>(null);
@@ -268,11 +269,11 @@ const CluesContent: React.FC = () => {
           <>
             <button type="button" onClick={() => setIsModalImportarOpen(true)} className={BTN_SECUNDARIO}>
               <Upload className="h-4 w-4" aria-hidden="true" />
-              Importar Excel/CSV
+              Importar CLUES
             </button>
-            <button type="button" onClick={exportarCatalogo} className={BTN_SECUNDARIO}>
+            <button type="button" onClick={() => setIsConfirmarExportarOpen(true)} className={BTN_SECUNDARIO}>
               <Download className="h-4 w-4" aria-hidden="true" />
-              Exportar Catálogo
+              Exportar CLUES
             </button>
             <button
               type="button"
@@ -380,6 +381,44 @@ const CluesContent: React.FC = () => {
           }
         }}
       />
+
+      {/* Confirmación de exportación */}
+      {isConfirmarExportarOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-[#10304F] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 flex items-center justify-center shrink-0">
+                <Download className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="font-bold text-[#0E2A47] dark:text-white text-sm">Exportar Catálogo CLUES</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Se generará un archivo Excel con todas las CLUES existentes en el catálogo.
+                </p>
+              </div>
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              ¿Deseas exportar las <strong>{cluesRecords.length}</strong> unidades de salud registradas?
+            </p>
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+              <button type="button" onClick={() => setIsConfirmarExportarOpen(false)} className={BTN_SECUNDARIO}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsConfirmarExportarOpen(false);
+                  exportarCatalogo();
+                }}
+                className={BTN_PRIMARIO}
+              >
+                <Download className="h-4 w-4" />
+                Exportar CLUES
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

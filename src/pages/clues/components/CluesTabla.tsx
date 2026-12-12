@@ -121,7 +121,7 @@ export const CluesTabla: React.FC<CluesTablaProps> = ({
               onClick={onAbrirImportar}
               className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer shadow-md inline-flex items-center gap-2"
             >
-              <span>Importar Excel / CSV</span>
+              <span>Importar CLUES</span>
             </button>
           )}
           {onAbrirNuevo && (
