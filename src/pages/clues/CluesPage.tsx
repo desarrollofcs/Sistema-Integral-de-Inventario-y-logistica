@@ -355,6 +355,7 @@ const CluesContent: React.FC = () => {
       <ModalImportarClues
         isOpen={isModalImportarOpen}
         onClose={() => setIsModalImportarOpen(false)}
+        cluesExistentes={cluesRecords}
         onConfirmarImportacion={(records) => {
           const res = importarMasivo(records, user?.name || 'Administrador SIIL');
           mostrarToast(`Importación completada: ${res.creados} nuevos, ${res.actualizados} actualizados.`, 'exito');
