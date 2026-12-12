@@ -585,7 +585,7 @@ export const ImportarCatalogoModal: React.FC<ImportarCatalogoModalProps> = ({
       {/* Modal de edición rápida */}
       {itemEnEdicion && (
         <div className="fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 animate-in fade-in">
-          <div className={`${TARJETA} p-5 shadow-2xl w-full max-w-lg space-y-4`}>
+          <div className={`${TARJETA} p-5 shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto space-y-4`}>
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
               <div className="flex items-center gap-2">
                 <Edit2 className="w-4 h-4 text-[#0B2340] dark:text-[#8FBFE3]" />
@@ -644,21 +644,44 @@ export const ImportarCatalogoModal: React.FC<ImportarCatalogoModalProps> = ({
                 </select>
               </div>
               {([
+                { label: 'Categoría', key: 'categoria' as const },
+                { label: 'Subcategoría', key: 'subcategoria' as const },
+                { label: 'Familia', key: 'familia' as const },
+                { label: 'Tipo de control', key: 'tipoControl' as const },
                 { label: 'Marca', key: 'marca' as const },
                 { label: 'Modelo / Versión', key: 'modelo' as const },
-                { label: 'Unidad base', key: 'unidadMedida' as const },
+                { label: 'Unidad de medida', key: 'unidadMedida' as const },
                 { label: 'Presentación', key: 'presentacion' as const },
+                { label: 'Registro sanitario', key: 'registroSanitario' as const },
               ] as const).map(({ label, key }) => (
                 <div key={key}>
                   <label className="block text-slate-600 dark:text-slate-300 font-bold mb-1">{label}</label>
                   <input
                     type="text"
-                    value={itemEnEdicion[key]}
+                    value={itemEnEdicion[key] || ''}
                     onChange={(e) => setItemEnEdicion({ ...itemEnEdicion, [key]: e.target.value })}
                     className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-[#0D2A47] dark:text-white"
                   />
                 </div>
               ))}
+              <div className="col-span-2">
+                <label className="block text-slate-600 dark:text-slate-300 font-bold mb-1">Descripción</label>
+                <textarea
+                  rows={2}
+                  value={itemEnEdicion.descripcion || ''}
+                  onChange={(e) => setItemEnEdicion({ ...itemEnEdicion, descripcion: e.target.value })}
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-[#0D2A47] dark:text-white resize-none"
+                />
+              </div>
+              <div className="col-span-2">
+                <label className="block text-slate-600 dark:text-slate-300 font-bold mb-1">Observaciones</label>
+                <textarea
+                  rows={2}
+                  value={itemEnEdicion.observaciones || ''}
+                  onChange={(e) => setItemEnEdicion({ ...itemEnEdicion, observaciones: e.target.value })}
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-[#0D2A47] dark:text-white resize-none"
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">

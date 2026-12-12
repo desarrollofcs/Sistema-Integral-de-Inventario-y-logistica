@@ -163,142 +163,98 @@ export function descargarPlantillaExcel(
 ): void {
   const workbook = XLSX.utils.book_new();
 
-  // 1. Hoja de Datos / Plantilla con campos oficiales requeridos
+  // 1. Hoja principal — nombre fijo que el lector busca primero
+  const HOJA_DATOS = 'Catálogo Maestro';
+
   const filasEjemplo = [
     {
-      'ID_Producto': 'SIIL-P0001-V2',
-      'ID_CVP': '',
       'Producto_Estandarizado': 'MIDO | Módulo',
-      'Tipo': 'Activo',
+      'Tipo_Producto': 'Activo',
       'Categoria': 'Equipamiento y Sistemas MIDO',
       'Subcategoria': 'Sistema MIDO compuesto',
       'Familia': 'Diagnóstico Integral MIDO',
       'Tipo_Control': 'Serie Individual',
       'Marca': 'MIDO',
       'Modelo_Version': 'Módulo metálico v2',
-      'Unidad_Base': 'Módulo',
+      'Unidad_Medida': 'Módulo',
       'Presentacion': 'Individual completa',
       'Registro_Sanitario': 'N/A',
-      'Estado': 'Activo',
       'Descripcion': 'Módulo integral metálico rodable MIDO Versión 2 con conectividad y chasis reforzado.',
-      'Observaciones': 'Ejemplo: Cambio de versión (v1 a v2). El ID_Producto indica la versión (-V2) y el ID_CVP se autocalcula correlativo.',
+      'Observaciones': 'Ejemplo: Cambio de versión (v1 a v2).',
     },
     {
-      'ID_Producto': 'SIIL-P0045',
-      'ID_CVP': '',
       'Producto_Estandarizado': 'Electrocardiógrafo Portátil 12 Derivaciones',
-      'Tipo': 'Activo',
+      'Tipo_Producto': 'Activo',
       'Categoria': 'Equipamiento Médico',
       'Subcategoria': 'Equipo médico',
       'Familia': 'Diagnóstico Cardiovascular',
       'Tipo_Control': 'Serie Individual',
       'Marca': 'Contec',
       'Modelo_Version': 'ECG-1200G',
-      'Unidad_Base': 'Equipo',
+      'Unidad_Medida': 'Equipo',
       'Presentacion': 'Maletín individual',
       'Registro_Sanitario': 'SSA-0489-E2024',
-      'Estado': 'Activo',
       'Descripcion': 'Equipo digital de electrocardiografía de 12 canales simultáneos con pantalla táctil e impresora térmica.',
-      'Observaciones': 'Ejemplo: Producto nuevo que no existía antes en el catálogo institucional.',
+      'Observaciones': 'Ejemplo: Producto nuevo.',
     },
     {
-      'ID_Producto': 'SIIL-P0046',
-      'ID_CVP': '',
       'Producto_Estandarizado': 'Lancetas de seguridad retráctiles 28G',
-      'Tipo': 'Insumo',
+      'Tipo_Producto': 'Insumo',
       'Categoria': 'Consumibles de Diagnóstico',
       'Subcategoria': 'Consumible médico',
       'Familia': 'Monitoreo Glucosa',
       'Tipo_Control': 'Lote y Caducidad',
       'Marca': 'FreeStyle',
       'Modelo_Version': 'Optium Safety 28G',
-      'Unidad_Base': 'Caja',
+      'Unidad_Medida': 'Caja',
       'Presentacion': 'Caja con 100',
       'Registro_Sanitario': 'SSA-0198-R2023',
-      'Estado': 'Activo',
       'Descripcion': 'Lancetas estériles retráctiles automáticas de un solo uso para toma capilar en tamizaje institucional.',
-      'Observaciones': 'Ejemplo: Insumo consumible con control de lote y fecha de caducidad.',
+      'Observaciones': 'Ejemplo: Insumo con control de lote y caducidad.',
     },
   ];
 
   const wsPlantilla = XLSX.utils.json_to_sheet(filasEjemplo);
 
-  // Anchos de columnas para legibilidad
   wsPlantilla['!cols'] = [
-    { wch: 18 }, // ID_Producto
-    { wch: 16 }, // ID_CVP
-    { wch: 38 }, // Producto_Estandarizado
-    { wch: 12 }, // Tipo
+    { wch: 40 }, // Producto_Estandarizado
+    { wch: 14 }, // Tipo_Producto
     { wch: 30 }, // Categoria
     { wch: 26 }, // Subcategoria
     { wch: 26 }, // Familia
     { wch: 18 }, // Tipo_Control
     { wch: 18 }, // Marca
     { wch: 25 }, // Modelo_Version
-    { wch: 15 }, // Unidad_Base
+    { wch: 15 }, // Unidad_Medida
     { wch: 22 }, // Presentacion
     { wch: 20 }, // Registro_Sanitario
-    { wch: 12 }, // Estado
     { wch: 45 }, // Descripcion
     { wch: 45 }, // Observaciones
   ];
 
-  XLSX.utils.book_append_sheet(workbook, wsPlantilla, 'Plantilla Catálogo Maestro');
+  XLSX.utils.book_append_sheet(workbook, wsPlantilla, HOJA_DATOS);
 
-  // 2. Hoja de Instrucciones y Reglas de IDs
+  // 2. Hoja de Instrucciones
   const filasInstrucciones = [
-    {
-      'Campo en Plantilla': 'ID_CVP',
-      'Obligatorio': 'Opcional (Recomendado dejar vacío)',
-      'Regla de Llenado / Función en SIIL':
-        'CONSECUTIVO INSTITUCIONAL: El sistema SIIL asigna automáticamente el número consecutivo correlativo sin saltos (ej. SIIL-CVP-0045, SIIL-CVP-0046...) tomando como referencia el último registro existente. Si lo deja vacío, se autoasigna en la pantalla de corroboración.',
-    },
-    {
-      'Campo en Plantilla': 'ID_Producto',
-      'Obligatorio': 'Recomendado / Obligatorio para versiones',
-      'Regla de Llenado / Función en SIIL':
-        'DIFERENCIADOR DE PRODUCTO O VERSIÓN: 1) Si es un PRODUCTO NUEVO nunca registrado, coloque una clave nueva (ej. SIIL-P0045) o déjelo vacío para autogeneración. 2) Si es un CAMBIO DE VERSIÓN (ejemplo: Versión 1 a Versión 2 de MIDO | Módulo), coloque la clave con sufijo de versión (ej. SIIL-P0001-V2). Esto permite coexistencia y trazabilidad entre versiones.',
-    },
-    {
-      'Campo en Plantilla': 'Producto_Estandarizado',
-      'Obligatorio': 'SÍ (Obligatorio)',
-      'Regla de Llenado / Función en SIIL':
-        'Nombre oficial estandarizado del producto o insumo sin abreviaturas ambiguas (ej. MIDO | Módulo, Laptop, Glucómetro, Tiras reactivas de glucosa).',
-    },
-    {
-      'Campo en Plantilla': 'Tipo',
-      'Obligatorio': 'SÍ (Obligatorio)',
-      'Regla de Llenado / Función en SIIL':
-        'Tipo de bien: "Activo" (equipamiento físico, módulos, computadoras, monitores) o "Insumo" (consumibles médicos, reactivos, tiras, lancetas).',
-    },
-    {
-      'Campo en Plantilla': 'Categoria y Subcategoria',
-      'Obligatorio': 'SÍ (Obligatorio)',
-      'Regla de Llenado / Función en SIIL':
-        'Clasificación por grupo operativo (ej. Equipamiento y Sistemas MIDO / Sistema MIDO compuesto, Equipamiento Médico / Equipo médico, etc.).',
-    },
-    {
-      'Campo en Plantilla': 'Marca y Modelo_Version',
-      'Obligatorio': 'SÍ (Obligatorio)',
-      'Regla de Llenado / Función en SIIL':
-        'Marca del fabricante o MIDO. En Modelo/Versión detalle la especificación técnica o versión (ej. Módulo metálico v2, uMEC10, Optium Neo).',
-    },
-    {
-      'Campo en Plantilla': 'Unidad_Base y Presentacion',
-      'Obligatorio': 'SÍ (Obligatorio)',
-      'Regla de Llenado / Función en SIIL':
-        'Unidad de medida (Módulo, Pieza, Equipo, Caja, Frasco, Bolsa) y formato de empaque (Individual completa, Caja con 100, Frasco con 50).',
-    },
-    {
-      'Campo en Plantilla': 'Pantalla de Corroboración',
-      'Obligatorio': 'Flujo en SIIL',
-      'Regla de Llenado / Función en SIIL':
-        'Al cargar este archivo, SIIL desplegará una pantalla de corroboración previa donde podrá verificar qué productos son nuevos, cuáles son nuevas versiones (v2), ajustar valores y confirmar la incorporación.',
-    },
+    { 'Campo': 'Producto_Estandarizado', 'Obligatorio': 'SÍ', 'Descripción': 'Nombre oficial del producto o insumo sin abreviaturas ambiguas.' },
+    { 'Campo': 'Tipo_Producto', 'Obligatorio': 'SÍ', 'Descripción': '"Activo" (equipamiento físico) o "Insumo" (consumible médico).' },
+    { 'Campo': 'Categoria', 'Obligatorio': 'SÍ', 'Descripción': 'Grupo operativo: Equipamiento y Sistemas MIDO, Equipamiento Médico, Consumibles, etc.' },
+    { 'Campo': 'Subcategoria', 'Obligatorio': 'SÍ', 'Descripción': 'Subgrupo: Sistema MIDO compuesto, Equipo médico, Consumible médico, etc.' },
+    { 'Campo': 'Familia', 'Obligatorio': 'SÍ', 'Descripción': 'Familia funcional: Diagnóstico Integral MIDO, Monitoreo Glucosa, etc.' },
+    { 'Campo': 'Tipo_Control', 'Obligatorio': 'SÍ', 'Descripción': '"Serie Individual" para activos con número de serie o "Lote y Caducidad" para insumos.' },
+    { 'Campo': 'Marca', 'Obligatorio': 'SÍ', 'Descripción': 'Marca del fabricante (ej. MIDO, Contec, FreeStyle).' },
+    { 'Campo': 'Modelo_Version', 'Obligatorio': 'SÍ', 'Descripción': 'Modelo o versión del producto (ej. ECG-1200G, Módulo metálico v2).' },
+    { 'Campo': 'Unidad_Medida', 'Obligatorio': 'SÍ', 'Descripción': 'Unidad base: Módulo, Pieza, Equipo, Caja, Frasco, Bolsa.' },
+    { 'Campo': 'Presentacion', 'Obligatorio': 'SÍ', 'Descripción': 'Formato de empaque: Individual completa, Caja con 100, Frasco con 50.' },
+    { 'Campo': 'Registro_Sanitario', 'Obligatorio': 'Opcional', 'Descripción': 'Número de registro sanitario o "N/A" si no aplica.' },
+    { 'Campo': 'Descripcion', 'Obligatorio': 'SÍ', 'Descripción': 'Descripción técnica detallada del producto.' },
+    { 'Campo': 'Observaciones', 'Obligatorio': 'Opcional', 'Descripción': 'Notas adicionales o contexto de la carga.' },
+    { 'Campo': '—', 'Obligatorio': '—', 'Descripción': 'Los IDs (ID_CVP e ID_Producto) se asignan automáticamente por SIIL al cargar el archivo. No es necesario incluirlos.' },
+    { 'Campo': '—', 'Obligatorio': '—', 'Descripción': 'SIIL lee los datos de la hoja "Catálogo Maestro". Asegúrese de no renombrarla.' },
   ];
 
   const wsInstrucciones = XLSX.utils.json_to_sheet(filasInstrucciones);
-  wsInstrucciones['!cols'] = [{ wch: 26 }, { wch: 32 }, { wch: 80 }];
+  wsInstrucciones['!cols'] = [{ wch: 24 }, { wch: 12 }, { wch: 80 }];
   XLSX.utils.book_append_sheet(workbook, wsInstrucciones, 'Instrucciones y Reglas de IDs');
 
   descargarLibroExcel(workbook, nombreArchivo);
@@ -374,10 +330,15 @@ export function parseExcelFile(
   let rechazadosCount = 0;
   let globalItemIndex = 1;
 
-  // Analizar cada hoja del archivo
-  workbook.SheetNames.forEach((sheetName) => {
-    // Si la hoja se llama instrucciones, no procesarla como catálogo
-    if (sheetName.toLowerCase().includes('instruccion') || sheetName.toLowerCase().includes('guia')) {
+  // Priorizar la hoja "Catálogo Maestro" si existe; si no, procesar todas las hojas de datos
+  const HOJA_PRINCIPAL = 'Catálogo Maestro';
+  const hojasAProcesar = workbook.SheetNames.includes(HOJA_PRINCIPAL)
+    ? [HOJA_PRINCIPAL]
+    : workbook.SheetNames;
+
+  hojasAProcesar.forEach((sheetName) => {
+    // Saltar hojas de instrucciones o guía
+    if (sheetName.toLowerCase().includes('instruccion') || sheetName.toLowerCase().includes('guia') || sheetName.toLowerCase().includes('regla')) {
       return;
     }
 
@@ -425,15 +386,33 @@ export function parseExcelFile(
       const idRaw = (rowData.id || '').trim();
       const codigoRaw = (rowData.codigoOriginal || '').trim();
       const modeloRaw = (rowData.modelo || '').trim();
-      const marca = rowData.marca || 'Genérico';
-      const presentacion = rowData.presentacion || 'Individual';
-      const tipoProd = rowData.tipoProducto || (nombre.toLowerCase().includes('mido') || nombre.toLowerCase().includes('laptop') || nombre.toLowerCase().includes('monitor') ? 'Activo' : 'Insumo');
-      const categoria = rowData.categoria || 'Equipamiento y Consumibles SIIL';
-      const subcategoria = rowData.subcategoria || 'General';
-      const unidadMedida = rowData.unidadMedida || 'Pieza';
+      const marca = (rowData.marca || '').trim();
+      const presentacion = (rowData.presentacion || '').trim();
+      const tipoProd = (rowData.tipoProducto || '').trim();
+      const categoria = (rowData.categoria || '').trim();
+      const subcategoria = (rowData.subcategoria || '').trim();
+      const familia = (rowData.familia || '').trim();
+      const tipoControl = (rowData.tipoControl || '').trim();
+      const unidadMedida = (rowData.unidadMedida || '').trim();
       const registroSanitario = rowData.registroSanitario || 'N/A';
-      const descripcion = rowData.descripcion || nombre;
+      const descripcion = (rowData.descripcion || nombre).trim();
       const observaciones = rowData.observaciones || '';
+
+      // Validar campos obligatorios
+      const camposObligatorios: { campo: string; valor: string }[] = [
+        { campo: 'Producto_Estandarizado', valor: nombre },
+        { campo: 'Tipo_Producto', valor: tipoProd },
+        { campo: 'Categoria', valor: categoria },
+        { campo: 'Subcategoria', valor: subcategoria },
+        { campo: 'Familia', valor: familia },
+        { campo: 'Tipo_Control', valor: tipoControl },
+        { campo: 'Marca', valor: marca },
+        { campo: 'Modelo_Version', valor: modeloRaw },
+        { campo: 'Unidad_Medida', valor: unidadMedida },
+        { campo: 'Presentacion', valor: presentacion },
+        { campo: 'Descripcion', valor: descripcion },
+      ];
+      const camposFaltantes = camposObligatorios.filter((c) => !c.valor).map((c) => c.campo);
 
       // Validación de fila sin nombre
       if (!nombre && !codigoRaw && !idRaw) {
@@ -498,6 +477,39 @@ export function parseExcelFile(
           presentacion,
           tipoRegistro: 'incompleto',
           motivoRegistro: 'Falta la denominación del producto o insumo.',
+          esValido: false,
+          seleccionado: false,
+        });
+        return;
+      }
+
+      // Validar campos obligatorios faltantes (el nombre ya fue validado arriba)
+      if (camposFaltantes.length > 0 && camposFaltantes[0] !== 'Producto_Estandarizado') {
+        listaIncompletos.push({
+          fila: filaNumero,
+          campo: camposFaltantes.join(', '),
+          mensaje: `Faltan ${camposFaltantes.length} campo(s) obligatorio(s): ${camposFaltantes.join(', ')}.`,
+          hoja: sheetName,
+        });
+        itemsCorroboracion.push({
+          indice: globalItemIndex++,
+          idCvp: '—',
+          idProducto: codigoRaw || '—',
+          nombreEstandarizado: nombre,
+          tipoProducto: tipoProd || 'Sin definir',
+          categoria: categoria || 'Sin definir',
+          subcategoria: subcategoria || 'Sin definir',
+          familia: familia || 'Sin definir',
+          tipoControl: tipoControl || 'Sin definir',
+          marca: marca || 'Sin definir',
+          modelo: modeloRaw || 'Sin definir',
+          unidadMedida: unidadMedida || 'Sin definir',
+          presentacion: presentacion || 'Sin definir',
+          registroSanitario,
+          descripcion,
+          observaciones,
+          tipoRegistro: 'observacion',
+          motivoRegistro: `Campos faltantes: ${camposFaltantes.join(', ')}. Complete estos datos en la plantilla y vuelva a cargar.`,
           esValido: false,
           seleccionado: false,
         });
@@ -620,13 +632,13 @@ export function parseExcelFile(
         nombreEstandarizado: nombre,
         categoria,
         subcategoria,
-        familia: rowData.familia || 'Equipamiento SIIL',
-        tipoProducto: tipoProd,
-        tipoControl: rowData.tipoControl || (tipoProd === 'Activo' ? 'Serie Individual' : 'Lote y Caducidad'),
-        marca,
+        familia: familia || 'Equipamiento SIIL',
+        tipoProducto: tipoProd || 'Insumo',
+        tipoControl: tipoControl || (tipoProd === 'Activo' ? 'Serie Individual' : 'Lote y Caducidad'),
+        marca: marca || 'Genérico',
         modelo: modeloRaw || 'Estándar',
-        unidadMedida,
-        presentacion,
+        unidadMedida: unidadMedida || 'Pieza',
+        presentacion: presentacion || 'Individual',
         registroSanitario,
         estado,
         descripcion,
@@ -667,10 +679,10 @@ export function parseExcelFile(
         subcategoria,
         familia: nuevoProducto.familia,
         tipoControl: nuevoProducto.tipoControl,
-        marca,
-        modelo: modeloRaw || 'Estándar',
-        unidadMedida,
-        presentacion,
+        marca: nuevoProducto.marca,
+        modelo: nuevoProducto.modelo,
+        unidadMedida: nuevoProducto.unidadMedida,
+        presentacion: nuevoProducto.presentacion,
         registroSanitario,
         descripcion,
         observaciones,
