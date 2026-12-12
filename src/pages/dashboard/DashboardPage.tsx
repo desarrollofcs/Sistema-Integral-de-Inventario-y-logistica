@@ -10,9 +10,6 @@ import { useInventario } from '../../context/InventarioContext';
 import { useSolicitudes } from '../../context/SolicitudesContext';
 import { useEnvios } from '../../context/EnviosContext';
 import { obtenerEntregasElegibles } from '../../services/entregasService';
-import { NAVIGATION_ITEMS } from '../../data/navigationData';
-import { seccionActiva } from '../../modules/secciones.config';
-import { IconRenderer } from '../../components/common/IconRenderer';
 import {
   Boxes,
   FileText,
@@ -238,8 +235,6 @@ export const DashboardPage: React.FC = () => {
     return list.slice(0, 8);
   }, [existencias, solicitudes, envios]);
 
-  const quickAccessModules = NAVIGATION_ITEMS.filter((item) => item.id !== 'dashboard' && seccionActiva(item.id));
-
   const indicadores = [
     { label: 'Tasa de autorización', valor: `${tasaAutorizacion}%`, barra: tasaAutorizacion, color: 'bg-[#00796D] dark:bg-[#8FBFE3]' },
     { label: 'Efectividad de despacho', valor: `${tasaDespacho}%`, barra: tasaDespacho, color: 'bg-[#0B2340] dark:bg-[#0B2340]' },
@@ -314,9 +309,9 @@ export const DashboardPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Actividad reciente + alertas y perfiles */}
-      <div className="flex flex-wrap items-start gap-5">
-        <section className={`${TARJETA} flex min-w-0 flex-[999_1_560px] flex-col px-6 py-5`}>
+      {/* 3. Actividad reciente + Alertas del sistema (pantalla dividida) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] items-start gap-5">
+        <section className={`${TARJETA} flex flex-col px-6 py-5`}>
           <div className="flex items-center justify-between pb-3">
             <h2 className={TITULO}>Actividad reciente</h2>
             <span className={`rounded-full bg-[#EEF3F8] px-3 py-1 text-xs font-bold dark:bg-white/[0.08] ${TENUE}`}>
@@ -345,81 +340,55 @@ export const DashboardPage: React.FC = () => {
           </ul>
         </section>
 
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-          <section className={`${TARJETA} flex flex-col gap-3 p-5`}>
-            <div className="flex items-center justify-between">
-              <h2 className={TITULO}>Alertas del sistema</h2>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${TONOS.amber}`}>{totalIncidenciasAlertas} activas</span>
+        <section className={`${TARJETA} flex flex-col gap-3 p-5`}>
+          <div className="flex items-center justify-between">
+            <h2 className={TITULO}>Alertas del sistema</h2>
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${TONOS.amber}`}>{totalIncidenciasAlertas} activas</span>
+          </div>
+          {stockBajoCount > 0 ? (
+            <div className="flex gap-3 rounded-2xl bg-[#FBEFD9] p-3.5 dark:bg-[#E0A43A]/14">
+              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-white text-[#8A5A12] dark:bg-[#10304F] dark:text-[#F3C77A]">
+                <AlertTriangle className="h-[18px] w-[18px]" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-bold">Nivel de stock mínimo alcanzado</span>
+                <span className={`text-[13px] ${TEXTO}`}>{stockBajoCount} existencia(s) están en o por debajo del umbral de stock mínimo.</span>
+              </div>
             </div>
-            {stockBajoCount > 0 ? (
-              <div className="flex gap-3 rounded-2xl bg-[#FBEFD9] p-3.5 dark:bg-[#E0A43A]/14">
-                <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-white text-[#8A5A12] dark:bg-[#10304F] dark:text-[#F3C77A]">
-                  <AlertTriangle className="h-[18px] w-[18px]" aria-hidden="true" />
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-bold">Nivel de stock mínimo alcanzado</span>
-                  <span className={`text-[13px] ${TEXTO}`}>{stockBajoCount} existencia(s) están en o por debajo del umbral de stock mínimo.</span>
-                </div>
+          ) : (
+            <div className="flex gap-3 rounded-2xl bg-[#E3F4F1] p-3.5 dark:bg-[#8FBFE3]/14">
+              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-white text-[#00796D] dark:bg-[#10304F] dark:text-[#8FBFE3]">
+                <CheckCircle2 className="h-[18px] w-[18px]" aria-hidden="true" />
+              </span>
+              <span className="self-center text-sm font-bold">Stock de inventario óptimo</span>
+            </div>
+          )}
+          {solicitudesAjusteCount > 0 && (
+            <div className="flex gap-3 rounded-2xl bg-[#FEF3F2] p-3.5 dark:bg-[#FF9B9B]/12">
+              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-white text-[#B42318] dark:bg-[#10304F] dark:text-[#FF9B9B]">
+                <Clock className="h-[18px] w-[18px]" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-bold">Solicitudes en ajuste / revisión</span>
+                <span className={`text-[13px] ${TEXTO}`}>{solicitudesAjusteCount} solicitud(es) requieren atención o decisión de compra por insuficiencia.</span>
               </div>
-            ) : (
-              <div className="flex gap-3 rounded-2xl bg-[#E3F4F1] p-3.5 dark:bg-[#8FBFE3]/14">
-                <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-white text-[#00796D] dark:bg-[#10304F] dark:text-[#8FBFE3]">
-                  <CheckCircle2 className="h-[18px] w-[18px]" aria-hidden="true" />
-                </span>
-                <span className="self-center text-sm font-bold">Stock de inventario óptimo</span>
-              </div>
-            )}
-            {solicitudesAjusteCount > 0 && (
-              <div className="flex gap-3 rounded-2xl bg-[#FEF3F2] p-3.5 dark:bg-[#FF9B9B]/12">
-                <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-white text-[#B42318] dark:bg-[#10304F] dark:text-[#FF9B9B]">
-                  <Clock className="h-[18px] w-[18px]" aria-hidden="true" />
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-bold">Solicitudes en ajuste / revisión</span>
-                  <span className={`text-[13px] ${TEXTO}`}>{solicitudesAjusteCount} solicitud(es) requieren atención o decisión de compra por insuficiencia.</span>
-                </div>
-              </div>
-            )}
-          </section>
-
-          <section className={`${TARJETA} flex flex-col gap-3.5 p-5`}>
-            <h2 className={TITULO}>¿Quién utiliza SIIL?</h2>
-            {perfiles.map(({ rol, texto, icon: Icon }) => (
-              <div key={rol} className="flex items-start gap-3">
-                <span className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] ${TONOS.teal}`}>
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-bold">{rol}</span>
-                  <span className={`text-[13px] leading-snug ${TEXTO}`}>{texto}</span>
-                </div>
-              </div>
-            ))}
-          </section>
-        </aside>
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* 4. Accesos rápidos */}
+      {/* 4. ¿Quién utiliza SIIL? */}
       <section className={`${TARJETA} flex flex-col gap-4 p-6`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className={TITULO}>Accesos rápidos</h2>
-          <span className={`text-[13px] ${TENUE}`}>Acceso directo a cada módulo del sistema</span>
-        </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {quickAccessModules.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => navigate(item.id)}
-              className="group flex items-center gap-3 rounded-2xl border border-[#DDE5EC] bg-[#F7FAFC] p-3 text-left transition hover:border-[#0B2340] hover:bg-white focus-visible:outline-2 focus-visible:outline-[#0B2340] dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-[#8FBFE3] dark:hover:bg-white/[0.08] dark:focus-visible:outline-[#8FBFE3]"
-            >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] border border-[#DDE5EC] bg-white text-[#0B2340] dark:border-white/10 dark:bg-[#10304F] dark:text-[#8FBFE3]">
-                <IconRenderer name={item.iconName} className="h-[17px] w-[17px]" />
+        <h2 className={TITULO}>¿Quién utiliza SIIL?</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {perfiles.map(({ rol, texto, icon: Icon }) => (
+            <div key={rol} className="flex flex-col items-start gap-2.5 rounded-2xl border border-[#DDE5EC] bg-[#F7FAFC] p-4 dark:border-white/10 dark:bg-white/[0.04]">
+              <span className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] ${TONOS.teal}`}>
+                <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-bold">{item.name}</span>
-                <span className={`truncate text-xs ${TENUE}`}>{item.group}</span>
-              </span>
-            </button>
+              <span className="text-sm font-bold">{rol}</span>
+              <span className={`text-[13px] leading-snug ${TEXTO}`}>{texto}</span>
+            </div>
           ))}
         </div>
       </section>
