@@ -13,7 +13,6 @@ import {
   Download,
   Eye,
   Filter,
-  Calendar,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -112,20 +111,24 @@ const FORMATOS = ['PDF', 'Excel (.xlsx)', 'CSV'];
 
 const SelectFiltro: React.FC<{ etiqueta: string; opciones: string[]; valor: string; onChange: (v: string) => void }> = ({
   etiqueta, opciones, valor, onChange,
-}) => (
-  <div className="flex flex-col gap-1">
-    <label className={`text-xs font-medium ${TENUE}`}>{etiqueta}</label>
-    <select
-      value={valor}
-      onChange={(e) => onChange(e.target.value)}
-      className="rounded-xl border border-[#DDE5EC] bg-white px-3 py-2 text-sm text-[#0E2A47] outline-none transition hover:border-[#8BB8E8] focus:border-[#2E72B5] focus:ring-2 focus:ring-[#2E72B5]/20 dark:border-white/10 dark:bg-[#0B1F36] dark:text-white dark:hover:border-white/20 dark:focus:border-[#5BA3D9]"
-    >
-      {opciones.map((op) => (
-        <option key={op} value={op}>{op}</option>
-      ))}
-    </select>
-  </div>
-);
+}) => {
+  const id = `filtro-${etiqueta.toLowerCase().replace(/\s+/g, '-')}`;
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className={`text-xs font-medium ${TENUE}`}>{etiqueta}</label>
+      <select
+        id={id}
+        value={valor}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded-xl border border-[#DDE5EC] bg-white px-3 py-2 text-sm text-[#0E2A47] outline-none transition hover:border-[#8BB8E8] focus:border-[#2E72B5] focus:ring-2 focus:ring-[#2E72B5]/20 dark:border-white/10 dark:bg-[#0B1F36] dark:text-white dark:hover:border-white/20 dark:focus:border-[#5BA3D9]"
+      >
+        {opciones.map((op) => (
+          <option key={op} value={op}>{op}</option>
+        ))}
+      </select>
+    </div>
+  );
+};
 
 const TarjetaReporte: React.FC<{
   tipo: TipoReporte;
@@ -137,6 +140,7 @@ const TarjetaReporte: React.FC<{
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={seleccionado}
       className={`${TARJETA} w-full cursor-pointer p-5 text-left transition-all hover:shadow-md ${
         seleccionado
           ? 'ring-2 ring-[#2E72B5] dark:ring-[#5BA3D9]'
@@ -215,14 +219,18 @@ export const ReportesPage: React.FC = () => {
       <div className="flex items-center justify-end gap-3">
         <button
           type="button"
-          className={`flex items-center gap-2 rounded-2xl border border-[#DDE5EC] px-5 py-2.5 text-sm font-medium ${TEXTO} transition hover:bg-[#F5F8FB] dark:border-white/10 dark:hover:bg-white/5`}
+          disabled
+          title="Próximamente"
+          className={`flex items-center gap-2 rounded-2xl border border-[#DDE5EC] px-5 py-2.5 text-sm font-medium ${TEXTO} transition hover:bg-[#F5F8FB] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5`}
         >
           <Eye className="h-4 w-4" />
           Vista previa
         </button>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-2xl bg-[#1B3A5C] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#244B73] dark:bg-[#5BA3D9] dark:text-[#0B1F36] dark:hover:bg-[#7AB8E4]"
+          disabled
+          title="Próximamente"
+          className="flex items-center gap-2 rounded-2xl bg-[#1B3A5C] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#244B73] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#5BA3D9] dark:text-[#0B1F36] dark:hover:bg-[#7AB8E4]"
         >
           <Download className="h-4 w-4" />
           Generar reporte
