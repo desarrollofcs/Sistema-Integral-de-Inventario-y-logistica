@@ -469,12 +469,6 @@ export const ModalImportarClues: React.FC<ModalImportarCluesProps> = ({
         icon={FileSpreadsheet}
         titulo="Importación de Catálogo CLUES"
         subtitulo="Carga masiva de Claves Únicas de Establecimientos de Salud"
-        acciones={
-          <button type="button" onClick={handleDescargarPlantilla} className={BTN.secundarioSm}>
-            <Download className="w-4 h-4" />
-            Plantilla (.xlsx)
-          </button>
-        }
         nav={navItems ? { items: navItems, activo: tabResumen, onChange: (id) => setTabResumen(id as typeof tabResumen), titulo: 'Secciones' } : undefined}
         footer={
           resumen && !importacionFinalizada ? (
