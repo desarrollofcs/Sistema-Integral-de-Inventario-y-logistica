@@ -114,8 +114,14 @@ export const ModalImportarClues: React.FC<ModalImportarCluesProps> = ({
   const [busqueda, setBusqueda] = useState('');
   const [itemEnEdicion, setItemEnEdicion] = useState<ItemCorroboracion | null>(null);
 
-  const demoRole = 'Administrador SIIL';
-  const esAdmin = true;
+  const demoRole = (() => {
+    try {
+      const saved = localStorage.getItem('siil_catalogo_demo_role_v047_idcvp_idprod');
+      if (saved === 'Consulta' || saved === 'Operativo' || saved === 'Administrador SIIL') return saved;
+    } catch { /* fallback */ }
+    return 'Administrador SIIL';
+  })();
+  const esAdmin = demoRole === 'Administrador SIIL';
 
   /* ── Filtros y contadores (antes del guard para respetar Rules of Hooks) ── */
   const countNuevos = itemsCorroboracion.filter((i) => i.tipoRegistro === 'nuevo').length;
