@@ -918,7 +918,7 @@ export const RegistrarIngresoModal: React.FC<RegistrarIngresoModalProps> = ({
                     </div>
 
                     {/* Lista filtrada de productos activos */}
-                    <div className="max-h-52 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-700/80 rounded-xl p-1.5 bg-white dark:bg-slate-900">
+                    <div className="min-h-32 max-h-[clamp(13rem,40vh,28rem)] overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-700/80 rounded-xl p-1.5 bg-white dark:bg-slate-900">
                       {productosFiltrados.length === 0 ? (
                         <div className="py-6 text-center text-xs text-slate-400 space-y-2">
                           <p>No se encontraron productos activos con ese criterio en el Catálogo Maestro.</p>
