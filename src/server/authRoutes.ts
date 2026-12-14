@@ -255,11 +255,17 @@ authRouter.post('/api/auth/validate-session', async (req: Request, res: Response
 // ==========================================
 // 3. Endpoint de Cierre de Sesión
 // ==========================================
-authRouter.post('/api/auth/logout', (req: Request, res: Response) => {
+authRouter.post('/api/auth/logout', async (req: Request, res: Response) => {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   if (token) {
-    TokenBlacklist.add(token);
+    const result = await verifySiilJwt(token);
+    if (result.isValid && result.payload) {
+      const email = (result.payload.email as string) || '';
+      const iat = result.payload.iat ?? 0;
+      const expMs = result.payload.exp ? result.payload.exp * 1000 : Date.now() + 8 * 60 * 60 * 1000;
+      TokenBlacklist.add(email, iat, expMs);
+    }
   }
   return res.json({
     success: true,

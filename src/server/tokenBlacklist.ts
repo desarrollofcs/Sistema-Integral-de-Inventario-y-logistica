@@ -5,32 +5,48 @@
 
 /**
  * Blacklist en memoria para tokens JWT invalidados (logout, rechazo de cuenta).
+ * Usa (email, iat) como clave canónica para evitar bypasses por encoding.
  * En producción debería usar Redis o similar; para demo alcanza en memoria.
- * Los tokens se limpian automáticamente al expirar.
  */
 
-const blacklisted = new Map<string, number>();
+const MAX_ENTRIES = 10_000;
+
+interface BlacklistEntry {
+  expiresAt: number;
+}
+
+const blacklisted = new Map<string, BlacklistEntry>();
 
 const CLEANUP_INTERVAL_MS = 10 * 60 * 1000;
 
 setInterval(() => {
   const now = Date.now();
-  for (const [token, expiresAt] of blacklisted) {
-    if (expiresAt <= now) blacklisted.delete(token);
+  for (const [key, entry] of blacklisted) {
+    if (entry.expiresAt <= now) blacklisted.delete(key);
   }
 }, CLEANUP_INTERVAL_MS).unref();
 
+function makeKey(email: string, iat: number): string {
+  return `${email.toLowerCase().trim()}:${iat}`;
+}
+
 export const TokenBlacklist = {
-  add(token: string, expiresAtMs?: number) {
-    const ttl = expiresAtMs ?? Date.now() + 8 * 60 * 60 * 1000;
-    blacklisted.set(token, ttl);
+  add(email: string, iat: number, expMs: number) {
+    if (blacklisted.size >= MAX_ENTRIES) {
+      const now = Date.now();
+      for (const [key, entry] of blacklisted) {
+        if (entry.expiresAt <= now) blacklisted.delete(key);
+      }
+    }
+    if (blacklisted.size >= MAX_ENTRIES) return;
+    blacklisted.set(makeKey(email, iat), { expiresAt: expMs });
   },
 
-  isBlacklisted(token: string): boolean {
-    const expiresAt = blacklisted.get(token);
-    if (expiresAt === undefined) return false;
-    if (expiresAt <= Date.now()) {
-      blacklisted.delete(token);
+  isBlacklisted(email: string, iat: number): boolean {
+    const entry = blacklisted.get(makeKey(email, iat));
+    if (!entry) return false;
+    if (entry.expiresAt <= Date.now()) {
+      blacklisted.delete(makeKey(email, iat));
       return false;
     }
     return true;

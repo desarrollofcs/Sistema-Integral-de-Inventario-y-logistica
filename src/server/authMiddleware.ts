@@ -45,13 +45,6 @@ export async function authenticateToken(
     });
   }
 
-  if (TokenBlacklist.isBlacklisted(token)) {
-    return res.status(401).json({
-      success: false,
-      error: 'Sesión cerrada. Inicia sesión de nuevo.',
-    });
-  }
-
   const result = await verifySiilJwt(token);
   if (!result.isValid || !result.payload) {
     return res.status(401).json({
@@ -60,8 +53,18 @@ export async function authenticateToken(
     });
   }
 
+  const tokenEmail = (result.payload.email as string) || '';
+  const tokenIat = result.payload.iat ?? 0;
+
+  if (TokenBlacklist.isBlacklisted(tokenEmail, tokenIat)) {
+    return res.status(401).json({
+      success: false,
+      error: 'Sesión cerrada. Inicia sesión de nuevo.',
+    });
+  }
+
   // Resolver la identidad y rol estrictamente mediante fuente confiable del backend
-  const email = (result.payload.email as string) || '';
+  const email = tokenEmail;
   const cuenta = CuentasStore.obtener(email);
   if (!cuenta || cuenta.estado !== 'Aprobada' || !cuenta.rol) {
     return res.status(403).json({
