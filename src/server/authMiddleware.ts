@@ -6,6 +6,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifySiilJwt, resolveAuthoritativeRole, SiilRole } from './authConfig';
 import { CuentasStore } from './cuentasStore';
+import { TokenBlacklist } from './tokenBlacklist';
 
 export interface AuthenticatedUser {
   id: string;
@@ -35,12 +36,19 @@ export async function authenticateToken(
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ')
     ? authHeader.slice(7).trim()
-    : (req.body?.token ? String(req.body.token).trim() : '');
+    : '';
 
   if (!token) {
     return res.status(401).json({
       success: false,
       error: 'Acceso no autorizado: Token de sesión requerido.',
+    });
+  }
+
+  if (TokenBlacklist.isBlacklisted(token)) {
+    return res.status(401).json({
+      success: false,
+      error: 'Sesión cerrada. Inicia sesión de nuevo.',
     });
   }
 

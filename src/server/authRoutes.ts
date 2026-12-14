@@ -13,6 +13,7 @@ import {
   AuthenticatedRequest,
 } from './authMiddleware';
 import { CuentasStore, esRolValido } from './cuentasStore';
+import { TokenBlacklist } from './tokenBlacklist';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_STR = 500;
@@ -206,7 +207,7 @@ authRouter.post('/api/auth/validate-session', async (req: Request, res: Response
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ')
     ? authHeader.slice(7).trim()
-    : (req.body?.token ? String(req.body.token).trim() : '');
+    : '';
 
   if (!token) {
     return res.status(401).json({
@@ -254,7 +255,12 @@ authRouter.post('/api/auth/validate-session', async (req: Request, res: Response
 // ==========================================
 // 3. Endpoint de Cierre de Sesión
 // ==========================================
-authRouter.post('/api/auth/logout', (_req: Request, res: Response) => {
+authRouter.post('/api/auth/logout', (req: Request, res: Response) => {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (token) {
+    TokenBlacklist.add(token);
+  }
   return res.json({
     success: true,
     message: 'Sesión cerrada exitosamente.',
