@@ -5,6 +5,7 @@
 
 import { Router, Request, Response } from 'express';
 import { timingSafeEqual } from 'crypto';
+import rateLimit from 'express-rate-limit';
 import { signSiilJwt, verifySiilJwt } from './authConfig';
 import {
   authenticateToken,
@@ -12,6 +13,21 @@ import {
   AuthenticatedRequest,
 } from './authMiddleware';
 import { CuentasStore, esRolValido } from './cuentasStore';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_STR = 500;
+
+function esStringValido(val: unknown, maxLen = MAX_STR): val is string {
+  return typeof val === 'string' && val.length > 0 && val.length <= maxLen;
+}
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Demasiados intentos de inicio de sesión. Intenta de nuevo en 15 minutos.' },
+});
 
 export const authRouter = Router();
 
@@ -39,18 +55,25 @@ function buscarCuentaDemo(email: string, password: string): { userId: string; no
 // ==========================================
 // 1. Endpoint de Inicio de Sesión
 // ==========================================
-authRouter.post('/api/auth/login', async (req: Request, res: Response) => {
+authRouter.post('/api/auth/login', loginLimiter, async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (!esStringValido(email, 254) || !esStringValido(password, 128)) {
       return res.status(400).json({
         success: false,
         error: 'Correo electrónico y contraseña requeridos.',
       });
     }
 
-    const normalizedEmail = String(email).trim().toLowerCase();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!EMAIL_RE.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Formato de correo electrónico inválido.',
+      });
+    }
 
     // Verificación contra el servicio externo oficial de Salud Inteligente si está disponible
     let authenticated = false;
@@ -260,8 +283,8 @@ authRouter.post(
   authenticateToken,
   requireRole(['Administrador']),
   (req: AuthenticatedRequest, res: Response) => {
-    const { id } = req.params;
-    const { observaciones } = req.body || {};
+    const id = req.params.id?.slice(0, 100);
+    const observaciones = esStringValido(req.body?.observaciones) ? req.body.observaciones : 'Autorización concedida.';
 
     return res.json({
       success: true,
@@ -270,7 +293,7 @@ authRouter.post(
       autorizadoPor: req.user?.name,
       emailAutorizador: req.user?.email,
       rolVerificado: req.user?.role,
-      observaciones: observaciones || 'Autorización concedida.',
+      observaciones,
       fechaAutorizacion: new Date().toISOString(),
     });
   }
@@ -282,15 +305,15 @@ authRouter.post(
   authenticateToken,
   requireRole(['Administrador']),
   (req: AuthenticatedRequest, res: Response) => {
-    const { id } = req.params;
-    const { motivoRechazo } = req.body || {};
+    const id = req.params.id?.slice(0, 100);
+    const motivoRechazo = esStringValido(req.body?.motivoRechazo) ? req.body.motivoRechazo : 'Rechazado tras revisión técnica.';
 
     return res.json({
       success: true,
       message: `Baja [${id}] rechazada formalmente por el Administrador.`,
       solicitudId: id,
       rechazadoPor: req.user?.name,
-      motivoRechazo: motivoRechazo || 'Rechazado tras revisión técnica.',
+      motivoRechazo,
       fechaResolucion: new Date().toISOString(),
     });
   }
@@ -302,7 +325,7 @@ authRouter.post(
   authenticateToken,
   requireRole(['Administrador', 'Colaborador']),
   (req: AuthenticatedRequest, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id?.slice(0, 100);
     return res.json({
       success: true,
       message: `Existencia [${id}] actualizada conforme a permisos de [${req.user?.role}].`,
@@ -330,10 +353,10 @@ authRouter.post(
   requireRole(['Administrador']),
   (req: AuthenticatedRequest, res: Response) => {
     const { email, rol } = req.body || {};
-    if (!email || !esRolValido(rol)) {
+    if (!esStringValido(email, 254) || !esRolValido(rol)) {
       return res.status(400).json({ success: false, error: 'Indica la cuenta y un rol válido.' });
     }
-    const cuenta = CuentasStore.aprobar(String(email), rol, req.user?.email || 'Administrador');
+    const cuenta = CuentasStore.aprobar(String(email).trim().toLowerCase(), rol, req.user?.email || 'Administrador');
     if (!cuenta) return res.status(404).json({ success: false, error: 'Cuenta no encontrada.' });
     return res.json({ success: true, cuenta });
   }
@@ -345,7 +368,7 @@ authRouter.post(
   requireRole(['Administrador']),
   (req: AuthenticatedRequest, res: Response) => {
     const { email, motivo } = req.body || {};
-    if (!email) return res.status(400).json({ success: false, error: 'Indica la cuenta.' });
+    if (!esStringValido(email, 254)) return res.status(400).json({ success: false, error: 'Indica la cuenta.' });
     if (String(email).trim().toLowerCase() === req.user?.email) {
       return res.status(400).json({ success: false, error: 'No puedes rechazar tu propia cuenta.' });
     }
