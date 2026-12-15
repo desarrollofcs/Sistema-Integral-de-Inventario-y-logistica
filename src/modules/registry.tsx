@@ -28,8 +28,15 @@ export interface SeccionSIIL {
   Pagina: React.LazyExoticComponent<React.ComponentType>;
 }
 
+const retryImport = <T,>(importar: () => Promise<T>, retries = 2, delay = 1000): Promise<T> =>
+  importar().catch((err) =>
+    retries > 0
+      ? new Promise<T>((res) => setTimeout(() => res(retryImport(importar, retries - 1, delay)), delay))
+      : Promise.reject(err),
+  );
+
 const cargar = <K extends string>(importar: () => Promise<Record<K, React.ComponentType>>, exportName: K) =>
-  lazy(() => importar().then((m) => ({ default: m[exportName] })));
+  lazy(() => retryImport(importar).then((m) => ({ default: m[exportName] })));
 
 export const SECCIONES: SeccionSIIL[] = [
   { id: 'dashboard', nombre: 'Dashboard', datos: ['catalogo', 'inventario', 'solicitudes', 'envios'],
@@ -40,9 +47,9 @@ export const SECCIONES: SeccionSIIL[] = [
     Pagina: cargar(() => import('../pages/catalogo/CatalogoMaestroPage'), 'CatalogoMaestroPage') },
   { id: 'catalogo-clues', nombre: 'Catálogo CLUES', datos: ['clues'],
     Pagina: cargar(() => import('../pages/clues/CluesPage'), 'CluesPage') },
-  { id: 'catalogo-proveedores', nombre: 'Catálogo de Proveedores', datos: [],
+  { id: 'catalogo-proveedores', nombre: 'Catálogo de Proveedores', datos: ['solicitudes'],
     Pagina: cargar(() => import('../pages/proveedores/ProveedoresPage'), 'ProveedoresPage') },
-  { id: 'catalogo-bodegas', nombre: 'Catálogo de Bodegas', datos: ['inventario'],
+  { id: 'catalogo-bodegas', nombre: 'Catálogo de Bodegas', datos: ['inventario', 'solicitudes'],
     Pagina: cargar(() => import('../pages/bodegas/BodegasPage'), 'BodegasPage') },
   { id: 'inventario', nombre: 'Inventario', datos: ['catalogo', 'inventario', 'envios', 'entregas'],
     Pagina: cargar(() => import('../pages/inventario/InventarioPage'), 'InventarioPage') },

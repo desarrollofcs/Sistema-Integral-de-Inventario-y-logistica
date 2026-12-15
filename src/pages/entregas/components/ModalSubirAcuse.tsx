@@ -4,9 +4,10 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { X, Upload, FileText, CheckCircle2, Image as ImageIcon, ShieldCheck, FileCheck2, AlertCircle } from 'lucide-react';
+import { X, Upload, FileText, CheckCircle2, Image as ImageIcon, ShieldCheck, FileCheck2, AlertCircle, Camera, Smartphone } from 'lucide-react';
 import { DocumentoAcuse } from '../../../types/entregas';
 import { DespachoEnvio } from '../../../types/envios';
+import { DocumentScanner, type ScannedDocument } from '../../../components/scanner/DocumentScanner';
 
 interface ModalSubirAcuseProps {
   isOpen: boolean;
@@ -29,8 +30,20 @@ export const ModalSubirAcuse: React.FC<ModalSubirAcuseProps> = ({
   const [observaciones, setObservaciones] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [uploadMode, setUploadMode] = useState<'choose' | 'scan' | 'file'>('choose');
+  const [scannedPreview, setScannedPreview] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  const handleScanCapture = (doc: ScannedDocument) => {
+    setIsScannerOpen(false);
+    const file = new File([doc.blob], doc.fileName, { type: 'image/jpeg' });
+    setSelectedFile(file);
+    setPreviewDataUrl(doc.dataUrl);
+    setScannedPreview(doc.dataUrl);
+    setUploadMode('scan');
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMsg(null);
@@ -163,60 +176,145 @@ export const ModalSubirAcuse: React.FC<ModalSubirAcuseProps> = ({
             </div>
           )}
 
-          {/* Dropzone File Upload */}
-          <div
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-3xl p-6 text-center cursor-pointer transition-all ${
-              selectedFile
-                ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20'
-                : 'border-slate-300 dark:border-slate-700 hover:border-[#0B2340] bg-slate-50/50 dark:bg-slate-800/30'
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png"
-              onChange={handleFileChange}
-              className="hidden"
-            />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            onChange={handleFileChange}
+            className="hidden"
+          />
 
-            {!selectedFile ? (
-              <div className="space-y-3 py-3">
-                <div className="w-14 h-14 rounded-2xl bg-sky-100 dark:bg-sky-950 text-[#0B2340] flex items-center justify-center mx-auto border border-sky-200 dark:border-sky-800">
-                  <FileCheck2 className="w-7 h-7" />
+          {/* Selection mode: scan or upload */}
+          {!selectedFile ? (
+            <div className="space-y-3">
+              {/* Primary: Scan with camera */}
+              <button
+                type="button"
+                onClick={() => setIsScannerOpen(true)}
+                className="w-full border-2 border-dashed border-[#0B2340]/30 dark:border-sky-700 hover:border-[#0B2340] dark:hover:border-sky-500 rounded-3xl p-6 text-center cursor-pointer transition-all bg-sky-50/50 dark:bg-sky-950/20 hover:bg-sky-100/50 group"
+              >
+                <div className="space-y-3 py-2">
+                  <div className="w-16 h-16 rounded-2xl bg-[#0B2340] text-white flex items-center justify-center mx-auto shadow-lg group-hover:scale-105 transition-transform">
+                    <Camera className="w-8 h-8" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-extrabold text-[#0B2340] dark:text-white">
+                      📸 Escanear Acuse con Cámara
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      Toma una foto del documento — se optimiza automáticamente como CamScanner
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2 mt-3">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#0B2340]/10 dark:bg-sky-900/40 text-[#0B2340] dark:text-sky-300 font-medium">
+                        Detección automática
+                      </span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#0B2340]/10 dark:bg-sky-900/40 text-[#0B2340] dark:text-sky-300 font-medium">
+                        Mejora de contraste
+                      </span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#0B2340]/10 dark:bg-sky-900/40 text-[#0B2340] dark:text-sky-300 font-medium">
+                        Formato optimizado
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+                    <Smartphone className="w-3.5 h-3.5" />
+                    Compatible con celular y tableta
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                    Haz clic o arrastra aquí tu acuse firmado
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Soporta escaneos en formato PDF, JPG, JPEG o PNG (hasta 15MB)
-                  </p>
-                </div>
+              </button>
+
+              {/* Divider */}
+              <div className="flex items-center gap-3 px-4">
+                <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+                <span className="text-[11px] font-bold text-slate-400 uppercase">o bien</span>
+                <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
               </div>
-            ) : (
-              <div className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-2xl border border-emerald-200 dark:border-emerald-800 shadow-2xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
-                    {selectedFile.name.endsWith('.pdf') ? <FileText className="w-5 h-5" /> : <ImageIcon className="w-5 h-5" />}
+
+              {/* Secondary: Upload file */}
+              <div
+                onDrop={handleDrop}
+                onDragOver={handleDragOver}
+                onClick={() => fileInputRef.current?.click()}
+                className="border-2 border-dashed rounded-3xl p-5 text-center cursor-pointer transition-all border-slate-300 dark:border-slate-700 hover:border-slate-400 bg-slate-50/50 dark:bg-slate-800/30"
+              >
+                <div className="flex items-center justify-center gap-3 py-1">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center border border-slate-200 dark:border-slate-700">
+                    <Upload className="w-5 h-5" />
                   </div>
                   <div className="text-left">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-xs">
-                      {selectedFile.name}
+                    <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                      Subir archivo existente
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                      {formatFileSize(selectedFile.size)} · {selectedFile.type || 'Documento de acuse'}
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Arrastra o selecciona PDF, JPG, PNG (hasta 15MB)
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Listos
-                </span>
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            /* File selected preview */
+            <div className="space-y-3">
+              {scannedPreview ? (
+                <div className="rounded-2xl overflow-hidden border border-emerald-200 dark:border-emerald-800 shadow-2xs">
+                  <div className="bg-emerald-50 dark:bg-emerald-950/30 p-3 flex items-center justify-between">
+                    <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                      <Camera className="w-3.5 h-3.5" />
+                      Documento escaneado con cámara
+                    </span>
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Listo
+                    </span>
+                  </div>
+                  <div className="bg-white dark:bg-slate-900 p-3 flex justify-center">
+                    <img
+                      src={scannedPreview}
+                      alt="Documento escaneado"
+                      className="max-h-48 rounded-lg shadow-md object-contain"
+                    />
+                  </div>
+                  <div className="bg-white dark:bg-slate-900 px-4 pb-3 flex items-center justify-between">
+                    <p className="text-[11px] text-slate-500 font-mono">{selectedFile.name} · {formatFileSize(selectedFile.size)}</p>
+                    <button
+                      type="button"
+                      onClick={() => { setSelectedFile(null); setPreviewDataUrl(null); setScannedPreview(null); }}
+                      className="text-xs text-slate-500 hover:text-rose-600 font-medium cursor-pointer"
+                    >
+                      Cambiar
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-2xl border border-emerald-200 dark:border-emerald-800 shadow-2xs">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
+                      {selectedFile.name.endsWith('.pdf') ? <FileText className="w-5 h-5" /> : <ImageIcon className="w-5 h-5" />}
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-xs">
+                        {selectedFile.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                        {formatFileSize(selectedFile.size)} · {selectedFile.type || 'Documento de acuse'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { setSelectedFile(null); setPreviewDataUrl(null); setScannedPreview(null); }}
+                      className="text-xs text-slate-500 hover:text-rose-600 font-medium cursor-pointer"
+                    >
+                      Cambiar
+                    </button>
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Listo
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Observations */}
           <div>
@@ -252,6 +350,13 @@ export const ModalSubirAcuse: React.FC<ModalSubirAcuseProps> = ({
           </div>
         </form>
       </div>
+
+      {isScannerOpen && (
+        <DocumentScanner
+          onCapture={handleScanCapture}
+          onCancel={() => setIsScannerOpen(false)}
+        />
+      )}
     </div>
   );
 };

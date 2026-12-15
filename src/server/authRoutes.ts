@@ -5,7 +5,7 @@
 
 import { Router, Request, Response } from 'express';
 import { timingSafeEqual } from 'crypto';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { signSiilJwt, verifySiilJwt } from './authConfig';
 import {
   authenticateToken,
