@@ -4,7 +4,6 @@
  */
 
 import React, { useState } from 'react';
-import { LogoFundacion } from '../../components/common/LogoFundacion';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigation } from '../../context/NavigationContext';
 import { SaludInteligenteLogin } from '../../components/SaludInteligenteLogin';
@@ -30,7 +29,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="siil-home siil-hero siil-hero-main relative overflow-hidden bg-[#F4F7FA] text-[#0E2A47] dark:bg-[#0B2340] dark:text-white">
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 flex flex-wrap items-center gap-14">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 flex flex-wrap items-start gap-14">
         <div className="flex-[1_1_420px] min-w-0 flex flex-col gap-6">
           <button
             onClick={() => navigate('home')}
@@ -39,11 +38,6 @@ export const LoginPage: React.FC = () => {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Regresar al inicio
           </button>
-          <LogoFundacion className="h-12 self-start" />
-          <span className="self-start inline-flex items-center gap-2 rounded-full border border-[#C7DEF0] bg-[#E8F2FA] font-semibold text-[#0B2340] dark:border-white/20 dark:bg-white/[0.06] dark:text-white/85 px-3.5 py-1.5 text-sm">
-            <span className="h-2 w-2 rounded-full bg-[#14365C] dark:bg-[#8FBFE3]" />
-            Acceso institucional
-          </span>
           <h1 className="siil-display text-[2.5rem] leading-[1.04] sm:text-[52px]">Bienvenido a SIIL</h1>
           <p className="max-w-[46ch] text-lg leading-relaxed text-[#3F5366] dark:text-white/78">
             Ingresa con tu cuenta de Salud Inteligente para consultar inventario, solicitudes, envíos y entregas.
@@ -56,6 +50,10 @@ export const LoginPage: React.FC = () => {
               </li>
             ))}
           </ul>
+          <span className="self-start inline-flex items-center gap-2 rounded-full border border-[#C7DEF0] bg-[#E8F2FA] font-semibold text-[#0B2340] dark:border-white/20 dark:bg-white/[0.06] dark:text-white/85 px-3.5 py-1.5 text-sm">
+            <span className="h-2 w-2 rounded-full bg-[#14365C] dark:bg-[#8FBFE3]" />
+            Acceso institucional
+          </span>
         </div>
 
         <div className="flex-[1_1_400px] max-w-[460px] min-w-0">
